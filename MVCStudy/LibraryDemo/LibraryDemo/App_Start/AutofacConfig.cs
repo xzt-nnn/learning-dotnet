@@ -37,6 +37,10 @@ namespace LibraryDemo.App_Start
                 .As<IBorrowService>()
                 .InstancePerRequest();
 
+            builder.RegisterType<AuthService>()
+                .As<IAuthService>()
+                .InstancePerDependency();
+
             //4.过滤器
             builder.RegisterFilterProvider();
 

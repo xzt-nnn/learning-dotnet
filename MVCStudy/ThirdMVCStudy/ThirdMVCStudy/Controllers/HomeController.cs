@@ -65,7 +65,7 @@ namespace ThirdMVCStudy.Controllers
         }
 
         [LogFilter]
-        [Route("hello")]
+        [Route(Order=0)]
         public ActionResult Hello()
         {
             return Content("hello 特性路由");

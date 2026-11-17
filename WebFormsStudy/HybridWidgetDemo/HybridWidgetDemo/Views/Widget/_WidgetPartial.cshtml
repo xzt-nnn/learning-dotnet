@@ -1,0 +1,11 @@
+﻿@model HybridWidgetDemo.Models.WidgetInfoModel
+<div style="border:1px solid #2266cc;padding:10px;margin:5px;">
+    <h4>@Model.Title</h4>
+    <p>总数：@Model.Count</p>
+    <ul>
+        @foreach (var item in Model.Items)
+        {
+            <li>@item</li>
+        }
+    </ul>
+</div>

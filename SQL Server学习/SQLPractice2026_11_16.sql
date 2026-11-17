@@ -1,13 +1,13 @@
 CREATE DATABASE SQLPractice;
 use SQLPractice;
 
-create table Student(
-	id int identity(1,1) primary key, -- 自增逐渐，从1开始，每次+1
-	name nvarchar(50) not null,
-	age int null,
-	gender nvarchar(2),
-	createTime DateTime default GETDATE()
-);
+--create table student(
+--	id int identity(1,1) primary key, -- 自增逐渐，从1开始，每次+1
+--	name nvarchar(50) not null,
+--	age int null,
+--	gender nvarchar(2),
+--	createTime DateTime default GETDATE()
+--);
 
 insert into student(name,age,gender) values (N'张三',18,N'男');
 
@@ -96,11 +96,11 @@ where age is not null and age >=18 group by gender;
 --3. 尝试写一条错误 sql：select gender,age,count (*) from student group by gender; 看报错，理解 group by 规则
 select gender,age,count (*) from student group by gender;
 
-create table class(
-    id int identity(1,1) primary key,
-    class_name nvarchar(30) not null,
-    teacher nvarchar(20)
-);
+--create table class(
+--    id int identity(1,1) primary key,
+--    class_name nvarchar(30) not null,
+--    teacher nvarchar(20)
+--);
 
 -- 插入班级数据
 insert into class(class_name, teacher)
@@ -154,6 +154,102 @@ right join class c on s.class_id =c.id
 group by c.class_name;
 --3. 找出目前还没有分配班级的学生
 select s.name,c.class_name from student s left join class c on s.class_id is null;
+
+
+-- 先演示：查询一班所有学生的id
+select s.id, s.name,c.class_name 
+from student s 
+inner join class c 
+on s.class_id=c.id
+--where c.class_name=N'一班';
+
+-- 子查询版本：找出和一班学生同龄的其他学生
+select * from student where age in (
+	select s.age from student s 
+	inner join class c on s.class_id=c.id 
+	where c.class_name = N'一班'
+);
+
+
+select s.id, s.name,c.class_name  
+from student s  
+left join class c  
+on s.class_id=c.id and c.class_name=N'一班';
+
+-- 查询不在一班、二班的学生
+select * from student
+where class_id not in (
+	select id from class
+	where class_name in (N'一班',N'二班')
+);
+
+-- 查询【存在对应班级】的学生
+select * from student s where exists(
+	select 1 from class c
+	where s.class_id=c.id
+);
+
+-- 查询没有学生的班级
+select * from class c where not exists(
+	select 1 from student s
+	where s.class_id=c.id
+);
+
+-- 查询所有学生（有学 生的班级），输出班级名称
+select c.class_name from class c where exists(
+	select 1 from student s
+	where s.class_id=c.id
+);
+
+--- 非关联子查询（上面标量子查询、派生表）：子查询**独立运行**，和外层表没关系，先跑完子查询，再跑外层
+--- 关联子查询（exists 那种）：外层每一行，都会驱动子查询跑一次，子查询引用外层表字段
+
+select
+    id,
+    name,
+    age,
+    (select id from class where class_name = N'一班') as class_one_id
+from student;
+
+select age,count(*) as 总数
+from (
+	select id,name,age,class_id
+	from student
+	where age>=18
+) as t
+group by age;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

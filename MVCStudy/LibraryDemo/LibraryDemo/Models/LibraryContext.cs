@@ -13,6 +13,8 @@ namespace LibraryDemo.Models
 
         public DbSet<BorrowRecord> BorrowRecords { get; set; }
 
+        public DbSet<AdminUser> AdminUsers { get; set; }
+
         //EF6的Fluent API配置，用来告诉EF：Book和Category这两张表是什么关系
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
