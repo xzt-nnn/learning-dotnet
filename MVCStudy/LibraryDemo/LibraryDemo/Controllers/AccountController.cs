@@ -23,6 +23,7 @@ namespace LibraryDemo.Controllers
             return View();
         }
 
+        //如何
         [AllowAnonymous]
         public ActionResult Login(string returnUrl)
         {
@@ -57,6 +58,7 @@ namespace LibraryDemo.Controllers
                     user.DisplayName ?? user.UserName
                 );
 
+            //生成cookie
             var cookie = new HttpCookie(
                 FormsAuthentication.FormsCookieName,
                 FormsAuthentication.Encrypt(ticket)

@@ -1,0 +1,17 @@
+﻿@{
+    Layout = null;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>MVC（cshtml）里加载 ascx</title>
+</head>
+<body>
+    <h3>MVC 视图（.cshtml）</h3>
+
+    @Html.Partial("~/Controls/LoginBoxAjax.ascx")
+
+    <p>当前登录用户：@(Session["LoginUser"] ?? "未登录")</p>
+    <p><a href="/WebFormsPages/LoginAjaxDemo.aspx">回到 WebForms 端</a></p>
+</body>
+</html>

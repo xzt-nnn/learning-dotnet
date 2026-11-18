@@ -3,7 +3,7 @@
     <h4><asp:Literal ID="litTitle" runat="server"></asp:Literal></h4>
     <%--<p>消息：<asp:Literal ID="litMsg" runat="server"></asp:Literal></p>--%>
     <ul>
-        <asp:Repeater ID="rptList" runat="server" EnableViewState="false">
+        <asp:Repeater ID="rptList" runat="server">
             <ItemTemplate>
                 <li><%# Container.DataItem %></li>
             </ItemTemplate>
