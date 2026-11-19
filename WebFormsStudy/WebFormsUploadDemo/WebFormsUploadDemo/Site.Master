@@ -56,7 +56,9 @@
         </nav>
         <div class="container body-content">
             <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                <!--ID="MainContent":占位符的名字-->
             </asp:ContentPlaceHolder>
+            <!--asp:ContentPlaceHolder:留给继承这个母版的内容页(.aspx)填充自定义内容-->
             <hr />
             <footer>
                 <p>&copy; <%: DateTime.Now.Year %> - 我的 ASP.NET 应用程序</p>

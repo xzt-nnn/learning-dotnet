@@ -219,6 +219,117 @@ from (
 ) as t
 group by age;
 
+-- 用派生表写，查询年龄大于平均年龄的学生
+select s.name,s.age from student s where age > (select avg(age) from student);
+select avg(age) from student
+
+-- 派生表
+select s.name,s.age from student s
+cross join (
+	select avg(age) as avg_age from student
+) as t
+where s.age>t.avg_age;
+
+select * from student cross join class
+
+
+-- 窗口函数 给所有学生按年龄从小到大编号
+-- 窗口函数不会合并行数，只是在原有每一行后面，额外增加一列计算结果
+select id,name,age, row_number()over (order by age) as rn from student;
+
+select 
+    id,
+    name,
+    age,
+    row_number() over(order by age) as rn
+from student;
+
+-- partition by：分区编号
+-- 按班级分好组后，再对每组的数据的年龄进行编号
+select id,name,age,row_number() over(partition by class_id order by age) as rn from student;
+
+-- 查出每个班级年龄最大的学生
+select * from (
+	select s.id,s.name,s.age,c.class_name,
+	row_number() over(partition by s.class_id order by s.age) as rn
+	from student s left join class c
+	on s.class_id=c.id
+) as t
+where t.rn=1;
+
+select s.name,c.class_name 
+from student s left join class c 
+on s.class_id=c.id;
+
+-- 所有学生，按 createTime 倒序，取前 5 条最新录入的学生。
+select top 5 * from (
+	select c.class_name,s.name,s.createTime,
+	row_number() over(order by s.createTime) as rn
+	from student s left join class c
+	on s.class_id=c.id
+) as t
+where t.rn<=5;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

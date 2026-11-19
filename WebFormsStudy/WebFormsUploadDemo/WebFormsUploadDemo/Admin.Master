@@ -1,0 +1,40 @@
+﻿<%@ Master Language="C#" AutoEventWireup="true" CodeBehind="Admin.Master.cs" Inherits="WebFormsUploadDemo.Admin" %>
+
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head runat="server">
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+    <title></title>
+    <asp:ContentPlaceHolder ID="HeadContent" runat="server">
+    </asp:ContentPlaceHolder>
+    <style>
+        .wrap { display:flex; min-height:100vh; }
+        .sidebar { width:200px; background:#333; color:#fff; padding:20px; }
+        .main { flex:1; padding:20px; }
+    </style>
+</head>
+<body>
+    <form id="form1" runat="server">
+        <div class="wrap">
+            <!-- 侧边菜单区域 -->
+            <div class="sidebar">
+                <h3>报修管理后台</h3>
+                <ul>
+                    <li><a href="RepairList.aspx">报修列表</a></li>
+                    <li><a href="RepairAdd.aspx">新增报修</a></li>
+                    <li><a href="UserList.aspx">用户管理</a></li>
+                </ul>
+            </div>
+            <!-- 主体内容占位 -->
+            <div class="main">
+                <asp:ContentPlaceHolder ID="MainContent" runat="server">
+                </asp:ContentPlaceHolder>
+            </div>
+        </div>
+        <hr />
+        <footer style="text-align:center">
+            <p>&copy; <%: DateTime.Now.Year %> - 后台管理系统</p>
+        </footer>
+    </form>
+</body>
+</html>

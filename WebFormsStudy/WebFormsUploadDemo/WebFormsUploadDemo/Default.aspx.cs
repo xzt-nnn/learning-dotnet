@@ -11,6 +11,15 @@ namespace WebFormsUploadDemo
     {
         protected void Page_Load(object sender, EventArgs e)
         {
+            lblMsg.Text = "你好，我是label";
+        }
+
+        protected void btnSubmit_Click(object sender, EventArgs e)
+        {
+
+        }
+        protected void lnkDel_Click(object sender, EventArgs e)
+        {
 
         }
     }

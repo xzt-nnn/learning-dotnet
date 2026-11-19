@@ -5,7 +5,7 @@
     <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
-    <StartupObject>CsharpGrammarDemo.AsyncDemo</StartupObject>
+    <StartupObject>CsharpGrammarDemo.AsyncAppDemo</StartupObject>
   </PropertyGroup>
 
 </Project>

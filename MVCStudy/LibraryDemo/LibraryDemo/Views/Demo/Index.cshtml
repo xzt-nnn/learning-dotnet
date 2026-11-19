@@ -1,0 +1,86 @@
+﻿@using System.Linq
+@using System.Collections.Generic
+@model LibraryDemo.ViewModels.DemoBindVm
+
+@{
+    ViewBag.Title = "模型绑定练习";
+    var ids = ViewBag.Ids as int[] ?? new int[0];
+    var tags = ViewBag.Tags as List<string> ?? new List<string>();
+}
+
+<h2>模型绑定练习</h2>
+
+@if (Model != null && Model.Name != null)
+{
+    <div class="alert alert-info">
+        <div><strong>对象参数 vm</strong>：Name = @Model.Name，Age = @Model.Age</div>
+        <div><strong>对象内数组 Items</strong>：@(Model.Items == null ? "null" : string.Join(" | ", Model.Items.Select(i => i.Title + "/" + i.Qty)))</div>
+        <div><strong>顶层数组 ids</strong>：@(ids.Length == 0 ? "空" : string.Join(",", ids))</div>
+        <div><strong>顶层数组 tags</strong>：@(tags.Count == 0 ? "空" : string.Join(",", tags))</div>
+    </div>
+}
+
+@using (Html.BeginForm("Index", "Demo", FormMethod.Post))
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true, "", new { @class = "text-danger" })
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            @Html.LabelFor(m => m.Name, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.Name, new { @class = "form-control" })
+            @Html.ValidationMessageFor(m => m.Name, "", new { @class = "text-danger small" })
+        </div>
+        <div class="col-md-3">
+            @Html.LabelFor(m => m.Age, new { @class = "form-label" })
+            @Html.TextBoxFor(m => m.Age, new { @class = "form-control", type = "number" })
+            @Html.ValidationMessageFor(m => m.Age, "", new { @class = "text-danger small" })
+        </div>
+    </div>
+
+    <fieldset class="border rounded p-3 mb-3">
+        <legend class="fs-6 float-none w-auto px-2">对象里的数组（索引命名）</legend>
+
+        @for (int i = 0; i < 2; i++)
+        {
+            <div class="row g-2 mb-2">
+                <div class="col-md-6">
+                    <input type="text" class="form-control" name="Items[@(i)].Title" placeholder="第 @(i + 1) 行标题" />
+                </div>
+                <div class="col-md-3">
+                    <input type="number" class="form-control" name="Items[@(i)].Qty" value="1" />
+                </div>
+            </div>
+        }
+
+        <div class="form-text">字段名必须写成 <code>Items[0].Title</code>，索引从 0 开始且连续。</div>
+    </fieldset>
+
+    <fieldset class="border rounded p-3 mb-3">
+        <legend class="fs-6 float-none w-auto px-2">顶层数组参数 ids（同名多值，checkbox）</legend>
+
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="ids" value="1" id="id1" />
+            <label class="form-check-label" for="id1">图书 1</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="ids" value="2" id="id2" />
+            <label class="form-check-label" for="id2">图书 2</label>
+        </div>
+        <div class="form-check form-check-inline">
+            <input class="form-check-input" type="checkbox" name="ids" value="3" id="id3" />
+            <label class="form-check-label" for="id3">图书 3</label>
+        </div>
+
+        <div class="form-text">三个 input 的 name 完全相同，提交后自动收成 <code>int[]</code>。</div>
+    </fieldset>
+
+    <fieldset class="border rounded p-3 mb-3">
+        <legend class="fs-6 float-none w-auto px-2">顶层数组参数 tags（同名多值，文本）</legend>
+
+        <input type="text" class="form-control mb-2" name="tags" placeholder="第一个标签" />
+        <input type="text" class="form-control" name="tags" placeholder="第二个标签" />
+    </fieldset>
+
+    <button type="submit" class="btn btn-primary">提交看绑定结果</button>
+}
