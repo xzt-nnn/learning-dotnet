@@ -1,0 +1,35 @@
+﻿<%@ Master Language="C#" %>
+<%-- 文件路径：/Pages/Site.Master
+     WebForms 母版页：与 MVC 的 Views/Shared/_Layout.cshtml 保持同一视觉，纯 HTML + 内容占位符，无服务器控件业务逻辑 --%>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><asp:ContentPlaceHolder ID="TitleContent" runat="server" /> - 权限管理系统</title>
+    <link href="<%= ResolveUrl("~/Content/lib/bootstrap.min.css") %>" rel="stylesheet" />
+    <link href="<%= ResolveUrl("~/Content/site.css") %>" rel="stylesheet" />
+</head>
+<body class="auth-body">
+    <div class="auth-shell">
+        <aside class="auth-brand" style="background-image: url('<%= ResolveUrl("~/pic/LoginBack.png") %>');">
+            <div class="auth-brand-inner">
+                <%--<div class="brand-logo">权限管理系统</div>
+                <p class="brand-desc">统一身份认证 · 模块化权限控制</p>--%>
+                <p class="brand-copy">&copy; <%= DateTime.Now.Year %> 权限归属于肇庆华盈体育科技公司</p>
+            </div>
+        </aside>
+        <main class="auth-panel">
+            <div class="auth-card">
+                <div class="auth-mobile-brand">权限管理系统</div>
+                <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+            </div>
+        </main>
+    </div>
+
+    <script src="<%= ResolveUrl("~/Scripts/jquery-3.6.0.min.js") %>"></script>
+    <script src="<%= ResolveUrl("~/Scripts/lib/bootstrap.bundle.min.js") %>"></script>
+    <script src="<%= ResolveUrl("~/Scripts/auth.js") %>"></script>
+    <asp:ContentPlaceHolder ID="ScriptContent" runat="server" />
+</body>
+</html>

@@ -1,0 +1,37 @@
+﻿@* 文件路径：/Views/Shared/_Layout.cshtml
+   MVC 母版页：左侧品牌背景区 + 右侧白色卡片表单区，与 WebForms 的 Pages/Site.Master 保持同一视觉 *@
+@{
+    var pageTitle = ViewBag.Title ?? "权限管理系统";
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@pageTitle - 权限管理系统</title>
+    <link href="@Url.Content("~/Content/lib/bootstrap.min.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/site.css")" rel="stylesheet" />
+</head>
+<body class="auth-body">
+    <div class="auth-shell">
+        <aside class="auth-brand" style="background-image: url('@Url.Content("~/pic/LoginBack.png")');">
+            <div class="auth-brand-inner">
+                @*<div class="brand-logo">权限管理系统</div>
+                <p class="brand-desc">统一身份认证 · 模块化权限控制</p>*@
+                <p class="brand-copy">&copy; @DateTime.Now.Year权限归属于肇庆华盈体育科技公司所有</p>
+            </div>
+        </aside>
+        <main class="auth-panel">
+            <div class="auth-card">
+                <div class="auth-mobile-brand">权限管理系统</div>
+                @RenderBody()
+            </div>
+        </main>
+    </div>
+
+    <script src="@Url.Content("~/Scripts/jquery-3.6.0.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/lib/bootstrap.bundle.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/auth.js")"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,33 @@
+﻿@* 文件路径：/Views/Home/Index.cshtml
+   TODO: 临时测试页，仅用于验证登录成功后的登录态，正式首页实现后删除或替换。 *@
+@{
+    Layout = null;
+    var identity = User.Identity as System.Web.Security.FormsIdentity;
+    var ticket = identity == null ? null : identity.Ticket;
+}
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>登录状态（临时测试页）</title>
+</head>
+<body>
+<h2>登录状态（临时测试页）</h2>
+@if (User.Identity.IsAuthenticated && ticket != null)
+{
+    <p style="color:green;">登录成功，当前用户：@User.Identity.Name</p>
+    <p>UserData：@ticket.UserData</p>
+    <p>签发时间：@ticket.IssueDate.ToString("yyyy-MM-dd HH:mm:ss")</p>
+    <p>过期时间：@ticket.Expiration.ToString("yyyy-MM-dd HH:mm:ss")</p>
+}
+else
+{
+    <p style="color:#c00;">当前未登录，请先登录。</p>
+}
+<p>服务器时间：@DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")</p>
+<p>
+    <a href="/Pages/Login.aspx">去登录（WebForms）</a> |
+    <a href="/Auth/Login">去登录（MVC）</a>
+</p>
+</body>
+</html>
