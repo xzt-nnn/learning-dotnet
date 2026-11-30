@@ -1,0 +1,241 @@
+﻿@* 文件路径：/Views/Module/Index.cshtml
+   模块列表：新增 / 编辑共用一个弹窗，删除走确认框，全部在本页完成 *@
+@model ExamDemo.Models.Common.PagedResult<ExamDemo.Models.Entity.Module>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "模块管理";
+}
+
+<div class="admin-page-head">
+    <h1 class="admin-page-title">模块管理</h1>
+    <p class="admin-page-desc">共 @Model.TotalCount 个模块，当前第 @Model.PageIndex / @(Model.TotalPages == 0 ? 1 : Model.TotalPages) 页</p>
+</div>
+
+<div class="admin-table-head">
+    <span class="text-muted">按创建时间倒序</span>
+    <button type="button" class="btn btn-sm btn-primary" id="btnAddModule">新增模块</button>
+</div>
+
+<table class="table table-bordered table-hover align-middle admin-table">
+    <thead>
+        <tr>
+            <th style="width: 70px;">ID</th>
+            <th>模块名称</th>
+            <th>备注</th>
+            <th style="width: 170px;">创建时间</th>
+            <th style="width: 170px;">更新时间</th>
+            <th style="width: 190px;">操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Items.Count == 0)
+        {
+            <tr><td colspan="6" class="text-center text-muted">暂无模块数据</td></tr>
+        }
+        else
+        {
+            foreach (var item in Model.Items)
+            {
+    <tr>
+        <td>@item.Id</td>
+        <td>@item.ModuleName</td>
+        <td>@item.Remark</td>
+        <td>@item.CreateTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+        <td>@item.UpdateTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+        <td class="text-center admin-actions">
+            <button type="button" class="btn btn-sm btn-outline-primary js-edit"
+                    data-id="@item.Id" data-name="@item.ModuleName" data-remark="@item.Remark">
+                编辑
+            </button>
+            <a class="btn btn-sm btn-outline-secondary"
+               href="@Url.Action("Detail", "Module", new { id = item.Id })">详情</a>
+            <button type="button" class="btn btn-sm btn-outline-danger js-del"
+                    data-id="@item.Id">
+                删除
+            </button>
+        </td>
+        
+    </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@Html.Partial("~/Views/Shared/_AdminPager.ascx", new ExamDemo.Models.Common.PagerModel
+{
+    PageIndex = Model.PageIndex,
+    PageSize = Model.PageSize,
+    TotalPages = Model.TotalPages,
+    TotalCount = Model.TotalCount,
+    Action = "Index",
+    Controller = "Module"
+})
+
+@* 新增 / 编辑共用的弹窗 *@
+<div class="modal fade" id="moduleModal" tabindex="-1" aria-labelledby="moduleModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="moduleModalTitle">新增模块</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body">
+                <form id="moduleForm" class="auth-form" autocomplete="off">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="Id" id="moduleId" value="0" />
+
+                    <div class="form-field">
+                        <label for="moduleName">模块名称 <span class="required">*</span></label>
+                        <input id="moduleName" name="ModuleName" type="text" class="form-control"
+                               placeholder="请输入模块名称" maxlength="100" />
+                        <div class="field-error" data-for="ModuleName"></div>
+                    </div>
+
+                    <div class="form-field mb-0">
+                        <label for="moduleRemark">备注</label>
+                        <textarea id="moduleRemark" name="Remark" class="form-control" placeholder="选填，最多 500 个字符"
+                                  maxlength="500" style="height: auto; min-height: 96px; padding: 10px 14px; resize: vertical;"></textarea>
+                        <div class="field-error" data-for="Remark"></div>
+                    </div>
+                </form>
+                <div id="moduleFormMsg" class="auth-alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="submit" form="moduleForm" class="btn btn-primary" id="moduleSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(function () {
+            var modal = new bootstrap.Modal(document.getElementById('moduleModal'));
+            var $form = $('#moduleForm');
+            var $msg = $('#moduleFormMsg');
+            var $id = $('#moduleId');
+            var $name = $('#moduleName');
+            var $remark = $('#moduleRemark');
+            var $saveBtn = $('#moduleSaveBtn');
+
+            function resetForm() {
+                $msg.removeClass('is-error is-success').text('');
+                $form.find('.field-error').text('');
+                $form.find('.form-control').removeClass('is-invalid');
+            }
+
+            function showFieldError(field, message) {
+                $form.find('.field-error[data-for="' + field + '"]').text(message);
+                $form.find('[name="' + field + '"]').addClass('is-invalid');
+            }
+
+            function csrfToken() {
+                return $form.find('input[name="__RequestVerificationToken"]').val();
+            }
+
+            // 新增
+            $('#btnAddModule').on('click', function () {
+                resetForm();
+                $('#moduleModalTitle').text('新增模块');
+                $id.val(0);
+                $name.val('');
+                $remark.val('');
+                modal.show();
+                setTimeout(function () { $name.trigger('focus'); }, 300);
+            });
+
+            // 编辑
+            $('.js-edit').on('click', function () {
+                resetForm();
+                var $btn = $(this);
+                $('#moduleModalTitle').text('编辑模块');
+                $id.val($btn.data('id'));
+                $name.val($btn.data('name'));
+                $remark.val($btn.data('remark'));
+                modal.show();
+            });
+
+            // 保存（新增 / 编辑共用）
+            $form.on('submit', function (e) {
+                e.preventDefault();
+                resetForm();
+
+                var name = $.trim($name.val());
+                var remark = $.trim($remark.val());
+                var valid = true;
+
+                if (!name) {
+                    showFieldError('ModuleName', '模块名称不能为空');
+                    valid = false;
+                } else if (name.length > 100) {
+                    showFieldError('ModuleName', '模块名称不能超过100个字');
+                    valid = false;
+                }
+
+                if (remark.length > 500) {
+                    showFieldError('Remark', '备注不能超过500个字符');
+                    valid = false;
+                }
+
+                if (!valid) {
+                    return;
+                }
+
+                var id = parseInt($id.val(), 10) || 0;
+                var url = id > 0
+                    ? '@Url.Action("Update", "Module")'
+                    : '@Url.Action("Add", "Module")';
+
+                $saveBtn.prop('disabled', true).text('保存中...');
+
+                $.ajax({
+                    url: url,
+                    type: 'POST',
+                    data: {
+                        Id: id,
+                        ModuleName: name,
+                        Remark: remark,
+                        __RequestVerificationToken: csrfToken()
+                    },
+                    dataType: 'json'
+                }).done(function (res) {
+                    if (res && res.Code === 200) {
+                        location.reload();
+                    } else {
+                        $msg.addClass('is-error').text((res && res.Message) || '保存失败');
+                    }
+                }).fail(function () {
+                    $msg.addClass('is-error').text('网络异常，请稍后重试');
+                }).always(function () {
+                    $saveBtn.prop('disabled', false).text('保存');
+                });
+            });
+
+            // 删除
+            $('.js-del').on('click', function () {
+                if (!confirm('确定删除该模块吗？删除后不可恢复。')) {
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("Delete", "Module")',
+                    type: 'POST',
+                    data: {
+                        id: $(this).data('id'),
+                        __RequestVerificationToken: csrfToken()
+                    },
+                    dataType: 'json'
+                }).done(function (res) {
+                    if (res && res.Code === 200) {
+                        location.reload();
+                    } else {
+                        alert((res && res.Message) || '删除失败');
+                    }
+                }).fail(function () {
+                    alert('网络异常，请稍后重试');
+                });
+            });
+        });
+    </script>
+}

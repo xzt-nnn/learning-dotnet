@@ -1,0 +1,170 @@
+﻿@* 文件路径：/Views/Role/Index.cshtml
+    角色列表 + 每个角色的模块分配弹窗（全量同步） *@
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "角色权限";
+    var roles = ViewBag.Roles as System.Collections.Generic.IList<ExamDemo.Models.Entity.Role>
+        ?? new System.Collections.Generic.List<ExamDemo.Models.Entity.Role>();
+    var modules = ViewBag.Modules as System.Collections.Generic.IList<ExamDemo.Models.Entity.Module>
+        ?? new System.Collections.Generic.List<ExamDemo.Models.Entity.Module>();
+    var roleModuleMap = ViewBag.RoleModuleMap as System.Collections.Generic.IDictionary<long, System.Collections.Generic.IList<long>>
+        ?? new System.Collections.Generic.Dictionary<long, System.Collections.Generic.IList<long>>();
+}
+
+<div class="admin-page-head">
+    <h1 class="admin-page-title">角色权限</h1>
+    <p class="admin-page-desc">用户权限由角色推导：角色拥有哪些模块，拥有该角色的用户就拥有对应模块的权限</p>
+</div>
+
+<div id="roleToken" class="d-none">
+    @Html.AntiForgeryToken()
+</div>
+
+<table class="table table-bordered table-hover align-middle admin-table">
+    <thead>
+        <tr>
+            <th style="width: 70px;">ID</th>
+            <th>角色名称</th>
+            <th>角色编码</th>
+            <th>备注</th>
+            <th style="width: 110px;">已分配模块</th>
+            <th style="width: 140px;">操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (roles.Count == 0)
+        {
+            <tr><td colspan="6" class="text-center text-muted">暂无角色数据</td></tr>
+        }
+        else
+        {
+            foreach (var role in roles)
+            {
+                System.Collections.Generic.IList<long> assigned;
+                if (!roleModuleMap.TryGetValue(role.Id, out assigned))
+                {
+                    assigned = new System.Collections.Generic.List<long>();
+                }
+                bool isSuperAdmin = role.RoleCode == ExamDemo.Models.Common.RoleCodes.SuperAdmin;
+
+                <tr>
+                    <td>@role.Id</td>
+                    <td>@role.RoleName</td>
+                    <td><code>@role.RoleCode</code></td>
+                    <td>@role.Remark</td>
+                    <td>@assigned.Count 个</td>
+                    <td>
+                        @if (isSuperAdmin)
+                        {
+                            <span class="badge bg-secondary">内置全量权限</span>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-primary btn-assign"
+                                    data-bs-toggle="modal" data-bs-target="#roleModal_@role.Id">
+                                分配模块
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@foreach (var role in roles)
+{
+    if (role.RoleCode == ExamDemo.Models.Common.RoleCodes.SuperAdmin)
+    {
+        continue;
+    }
+
+    System.Collections.Generic.IList<long> assigned;
+    if (!roleModuleMap.TryGetValue(role.Id, out assigned))
+    {
+        assigned = new System.Collections.Generic.List<long>();
+    }
+
+    <div class="modal fade role-modal" id="roleModal_@role.Id" tabindex="-1"
+         data-role-id="@role.Id" data-role-name="@role.RoleName" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">分配模块 · @role.RoleName</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+                </div>
+                <div class="modal-body">
+                    @{
+                        var moduleItems = new System.Collections.Generic.List<ExamDemo.Models.Common.CheckListItem>();
+                        foreach (var module in modules)
+                        {
+                            moduleItems.Add(new ExamDemo.Models.Common.CheckListItem
+                            {
+                                Value = module.Id,
+                                Text = module.ModuleName,
+                                Checked = assigned.Contains(module.Id)
+                            });
+                        }
+                    }
+                    @Html.Partial("~/Views/Shared/_CheckList.ascx", new ExamDemo.Models.Common.CheckListModel
+                    {
+                        Items = moduleItems,
+                        CssClass = "module-check",
+                        IdPrefix = "module_" + role.Id,
+                        EmptyText = "暂无模块，请先在模块管理中创建"
+                    })
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary btn-save-role">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    <script>
+        $(function () {
+            var token = $('#roleToken input[name="__RequestVerificationToken"]').val();
+
+            $('.role-modal').each(function () {
+                var $modalEl = $(this);
+                var modal = new bootstrap.Modal(this);
+
+                $modalEl.find('.btn-save-role').on('click', function () {
+                    var roleId = $modalEl.data('role-id');
+                    var roleName = $modalEl.data('role-name');
+                    var ids = $modalEl.find('.module-check:checked').map(function () {
+                        return $(this).val();
+                    }).get();
+
+                    if (!confirm('确定保存角色「' + roleName + '」的模块权限吗？')) {
+                        return;
+                    }
+
+                    $.ajax({
+                        url: '@Url.Action("Assign", "Role")',
+                        type: 'POST',
+                        data: {
+                            RoleId: roleId,
+                            ModuleIds: ids.join(','),
+                            __RequestVerificationToken: token
+                        },
+                        dataType: 'json'
+                    }).done(function (res) {
+                        if (res && res.Code === 200) {
+                            modal.hide();
+                            alert(res.Message);
+                            location.reload();
+                        } else {
+                            alert((res && res.Message) || '保存失败');
+                        }
+                    }).fail(function () {
+                        alert('网络异常，请稍后重试');
+                    });
+                });
+            });
+        });
+    </script>
+}

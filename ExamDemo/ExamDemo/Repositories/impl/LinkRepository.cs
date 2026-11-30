@@ -1,40 +1,77 @@
-// 文件路径：/Repositories/Impl/LinkRepository.cs
+﻿using ExamDemo.Models.Entity;
+using System;
 using System.Collections.Generic;
 using System.Linq;
-using ExamDemo.Models.Entity;
+using System.Web;
 
-namespace ExamDemo.Repositories.Impl
+namespace ExamDemo.Repositories
 {
-    /// <summary>链接数据访问实现</summary>
-    public class LinkRepository : ILinkRepository
+    public class LinkRepository:ILinkRepository
     {
-        private readonly PermissionDbContext _dbContext;
+        public readonly PermissionDbContext _dbContext;
 
         public LinkRepository(PermissionDbContext dbContext)
         {
             _dbContext = dbContext;
         }
 
-        public List<Link> GetEnabledLinksByUrl(string normalizedUrl)
+        public void Add(Link link)
         {
-            // Url 全小写比较，避免大小写差异导致误判
+            _dbContext.Links.Add(link);
+            _dbContext.SaveChanges();
+        }
+
+        public bool ExistsCode(string linkCode, long excludeId = 0)
+        {
+            return _dbContext.Links.Any(l => l.LinkCode == linkCode 
+            && l.Id != excludeId);
+        }
+
+        public IList<Link> Query(int pageIndex, int pageSize, out int totalCount)
+        {
+            totalCount = _dbContext.Links.Count();
             return _dbContext.Links
-                .Where(l => l.IsEnabled && l.Url.ToLower() == normalizedUrl)
+                .OrderByDescending(l => l.Id)
+                .Skip((pageIndex - 1) * pageSize)
+                .Take(pageSize)
                 .ToList();
         }
 
-        public List<long> GetModuleIdsByLinkIds(List<long> linkIds)
+        public Link GetById(long id)
         {
-            if (linkIds == null || linkIds.Count == 0)
+            return _dbContext.Links.FirstOrDefault(l => l.Id == id);
+        }
+
+        public bool Delete(long id)
+        {
+            Link link = _dbContext.Links.FirstOrDefault(l => l.Id == id);
+            if (link == null)
             {
-                return new List<long>();
+                return false;
             }
 
-            // 链接绑定的模块被禁用时同样视为无权
-            return (from ml in _dbContext.ModuleLinks
-                    join m in _dbContext.Modules on ml.ModuleId equals m.Id
-                    where linkIds.Contains(ml.LinkId) && m.IsEnabled
-                    select ml.ModuleId).Distinct().ToList();
+            _dbContext.Links.Remove(link);
+            _dbContext.SaveChanges();
+            return true;
         }
+
+        public int CountModuleLinks(long linkId)
+        {
+            return _dbContext.ModuleLinks.Count(ml => ml.LinkId == linkId);
+        }
+
+        public IList<long> GetExistingIds(IList<long> linkIds)
+        {
+            return _dbContext.Links
+                .Where(l => linkIds.Contains(l.Id))
+                .Select(l => l.Id)
+                .ToList();
+        }
+
+        public void Update(Link link)
+        {
+            _dbContext.SaveChanges();
+        }
+
     }
 }

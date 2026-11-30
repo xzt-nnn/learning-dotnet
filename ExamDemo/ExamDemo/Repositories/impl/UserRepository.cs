@@ -1,7 +1,8 @@
 ﻿// 文件路径：/Repositories/Impl/UserRepository.cs
+using ExamDemo.Models.Entity;
+using System.Collections.Generic;
 using System.Data.Entity;
 using System.Linq;
-using ExamDemo.Models.Entity;
 
 namespace ExamDemo.Repositories.Impl
 {
@@ -45,6 +46,34 @@ namespace ExamDemo.Repositories.Impl
             user.LastLoginTime = lastLoginTime;
             user.UpdateTime = System.DateTime.Now;
             _dbContext.SaveChanges();
+        }
+
+        //根据roleCode来判断用户属于哪些角色
+        public bool HasAnyRole(long userId, params string[] roleCodes)
+        {
+            if (roleCodes == null || roleCodes.Length == 0)
+            {
+                return false;
+            }
+
+            return _dbContext.UserRoles
+                .Where(ur => ur.UserId == userId)
+                .Any(ur => roleCodes.Contains(ur.Role.RoleCode));
+        }
+
+        public User GetById(long id)
+        {
+            return _dbContext.Users.FirstOrDefault(u => u.Id == id);
+        }
+
+        public IList<User> Query(int pageIndex, int pageSize, out int totalCount)
+        {
+            totalCount = _dbContext.Users.Count();
+            return _dbContext.Users
+                .OrderByDescending(u => u.Id)
+                .Skip((pageIndex - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
         }
     }
 }

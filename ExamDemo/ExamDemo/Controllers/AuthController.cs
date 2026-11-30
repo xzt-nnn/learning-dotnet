@@ -117,6 +117,27 @@ namespace ExamDemo.Controllers
             return Json(result);
         }
 
+        /// <summary>退出登录（POST /Auth/Logout）</summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public ActionResult Logout()
+        {
+            long userId;
+            string userName;
+            bool isLoggedIn = FormsAuthHelper.TryGet(out userId, out userName);
+
+            // 先清票据，无论之前是否有效都执行（票据过期时也能正常回到登录页）
+            FormsAuthHelper.SignOut();
+
+            if (isLoggedIn)
+            {
+                _logService.Write(userId, userName, OperationTypeEnum.Logout,
+                    Request.RawUrl, GetClientIp(), "退出登录", true);
+            }
+
+            return RedirectToAction("Login", "Auth");
+        }
+
         /// <summary>取客户端 IP，日志落库用</summary>
         private string GetClientIp()
         {

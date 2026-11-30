@@ -25,10 +25,12 @@ namespace ExamDemo.Models.Entity
         public DbSet<Role> Roles { get; set; }
         public DbSet<UserRole> UserRoles { get; set; }
         public DbSet<OperationLog> OperationLogs { get; set; }
+
         public DbSet<Module> Modules { get; set; }
-        public DbSet<Link> Links { get; set; }
         public DbSet<RoleModule> RoleModules { get; set; }
         public DbSet<ModuleLink> ModuleLinks { get; set; }
+
+        public DbSet<Link> Links { get; set; }
 
         protected override void OnModelCreating(DbModelBuilder modelBuilder)
         {
@@ -60,19 +62,25 @@ namespace ExamDemo.Models.Entity
             modelBuilder.Entity<OperationLog>().Property(l => l.LogContent).IsRequired().HasMaxLength(2000);
             modelBuilder.Entity<OperationLog>().Property(l => l.Result).IsRequired().HasMaxLength(20);
 
+            // Module 实体映射到 Modules 表
             modelBuilder.Entity<Module>().ToTable("Modules").HasKey(m => m.Id);
-            modelBuilder.Entity<Module>().Property(m => m.ModuleName).IsRequired().HasMaxLength(100);
-            modelBuilder.Entity<Module>().Property(m => m.ModuleCode).IsRequired().HasMaxLength(100);
+            modelBuilder.Entity<Module>().Property(m => m.ModuleName)
+                .IsRequired().HasMaxLength(100);
             modelBuilder.Entity<Module>().Property(m => m.Remark).HasMaxLength(500);
 
+            // OnModelCreating 末尾（ModuleLink 映射之后）
             modelBuilder.Entity<Link>().ToTable("Links").HasKey(l => l.Id);
-            modelBuilder.Entity<Link>().Property(l => l.LinkName).IsRequired().HasMaxLength(100);
-            modelBuilder.Entity<Link>().Property(l => l.LinkCode).IsRequired().HasMaxLength(100);
-            modelBuilder.Entity<Link>().Property(l => l.Url).IsRequired().HasMaxLength(500);
-            modelBuilder.Entity<Link>().Property(l => l.Remark).HasMaxLength(500);
+            modelBuilder.Entity<Link>().Property(l => l.LinkName).IsRequired().HasMaxLength(200);
+            modelBuilder.Entity<Link>().Property(l => l.LinkCode).IsRequired().HasMaxLength(200);
+            modelBuilder.Entity<Link>().Property(l => l.Url).IsRequired().HasMaxLength(1000);
 
-            modelBuilder.Entity<RoleModule>().ToTable("RoleModule").HasKey(x => x.Id);
-            modelBuilder.Entity<ModuleLink>().ToTable("ModuleLink").HasKey(x => x.Id);
+
+            // RoleModule 实体映射到 RoleModule 表
+            modelBuilder.Entity<RoleModule>().ToTable("RoleModule").HasKey(rm => rm.Id);
+
+            // ModuleLink 实体映射到 ModuleLink 表
+            modelBuilder.Entity<ModuleLink>().ToTable("ModuleLink").HasKey(ml => ml.Id);
+
         }
     }
 }

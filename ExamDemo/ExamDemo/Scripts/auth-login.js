@@ -2,6 +2,7 @@
    登录页脚本：两端共用，提交到 POST /Auth/Login。
    累计失败达到阈值后，后端返回 NeedCaptcha=true，页面自动展示验证码。 */
 $(function () {
+    //选在页面上"id=loginForm的对象"，返回一个jQuery对象
     var $form = $('#loginForm');
     var $captchaField = $('#loginCaptchaField');
     var $captchaImg = $('#loginCaptchaImg');

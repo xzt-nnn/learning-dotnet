@@ -1,6 +1,7 @@
 // 文件路径：/Infrastructure/FormsAuthHelper.cs
 using System;
 using System.Web;
+using System.Web.Configuration;
 using System.Web.Security;
 
 namespace ExamDemo.Infrastructure
@@ -27,7 +28,7 @@ namespace ExamDemo.Infrastructure
                 userId + "|" + userName,
                 FormsAuthentication.FormsCookiePath);
 
-            var cookie = new HttpCookie(FormsAuthentication.FormsCookieName, 
+            var cookie = new HttpCookie(FormsAuthentication.FormsCookieName,
                 FormsAuthentication.Encrypt(ticket))
             {
                 HttpOnly = true,
@@ -42,6 +43,33 @@ namespace ExamDemo.Infrastructure
         public static void SignOut()
         {
             FormsAuthentication.SignOut();
+        }
+
+        //获取当前登录用户
+        public static bool TryGet(out long userId, out string userName)
+        {
+            userId = 0;
+            userName = null;
+            HttpContext context = HttpContext.Current;
+            if (context == null || context.User==null 
+                || !context.User.Identity.IsAuthenticated)
+            {
+                return false;
+            }
+            FormsIdentity identity = context.User.Identity as FormsIdentity;
+            if (identity == null)
+            {
+                return false;
+            }
+
+            string[] userContent = identity.Ticket.UserData.Split('|');
+            if (userContent.Length < 2 || !long.TryParse(userContent[0], out userId))
+            {
+                return false;
+            }
+
+            userName = userContent[1];
+            return true;
         }
     }
 }

@@ -1,19 +1,32 @@
-// 文件路径：/Repositories/IModuleRepository.cs
+﻿using ExamDemo.Models.Entity;
 using System.Collections.Generic;
-using ExamDemo.Models.Entity;
 
 namespace ExamDemo.Repositories
 {
-    /// <summary>模块数据访问</summary>
     public interface IModuleRepository
     {
-        /// <summary>按角色 Id 集合取启用模块 Id（多角色取并集）</summary>
-        List<long> GetEnabledModuleIdsByRoleIds(List<long> roleIds);
+        /// <summary>判断模块名是否已存在；excludeId 用于编辑时排除自身</summary>
+        bool ExistsName(string moduleName, long excludeId = 0);
 
-        /// <summary>取全部启用模块（超管与菜单使用）</summary>
-        List<Module> GetEnabledModules();
+        void Add(Module module);
 
-        /// <summary>取全部模块（含禁用，用于组装菜单树时补全祖先节点）</summary>
-        List<Module> GetAllModules();
+        /// <summary>按主键查询，不存在返回 null</summary>
+        Module GetById(long id);
+
+        void Update(Module module);
+
+        /// <summary>按主键删除，返回是否删除成功</summary>
+        bool Delete(long id);
+
+        /// <summary>统计该模块被多少条角色关联记录引用</summary>
+        int CountRoleModules(long moduleId);
+
+        /// <summary>统计该模块下绑定了多少个链接</summary>
+        int CountModuleLinks(long moduleId);
+
+        /// <summary>分页查询模块，totalCount 返回符合条件的总数</summary>
+        IList<Module> Query(int pageIndex, int pageSize, out int totalCount);
+
+        IList<Module> GetAll();
     }
 }

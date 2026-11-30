@@ -1,6 +1,6 @@
 ﻿// 文件路径：/Repositories/IRoleRepository.cs
-using System.Collections.Generic;
 using ExamDemo.Models.Entity;
+using System.Collections.Generic;
 
 namespace ExamDemo.Repositories
 {
@@ -10,10 +10,10 @@ namespace ExamDemo.Repositories
         /// <summary>按角色编码查询角色</summary>
         Role GetByRoleCode(string roleCode);
 
-        /// <summary>取用户绑定的角色 Id 集合</summary>
-        List<long> GetRoleIdsByUserId(long userId);
+        /// <summary>获取全部角色，按主键排序</summary>
+        IList<Role> GetAll();
 
-        /// <summary>取用户绑定的角色编码集合</summary>
-        List<string> GetRoleCodesByUserId(long userId);
+        /// <summary>按主键查询，不存在返回 null</summary>
+        Role GetById(long id);
     }
 }

@@ -1,5 +1,6 @@
 ﻿// 文件路径：/Repositories/IUserRepository.cs
 using ExamDemo.Models.Entity;
+using System.Collections.Generic;
 
 namespace ExamDemo.Repositories
 {
@@ -17,5 +18,14 @@ namespace ExamDemo.Repositories
 
         /// <summary>更新最近登录时间</summary>
         void UpdateLastLoginTime(long userId, System.DateTime lastLoginTime);
+
+        /// <summary>用户是否拥有指定角色编码中的任意一个</summary>
+        bool HasAnyRole(long userId, params string[] roleCodes);
+
+        /// <summary>按主键查询用户，不存在返回 null</summary>
+        User GetById(long id);
+
+        /// <summary>分页查询用户，totalCount 返回总数</summary>
+        IList<User> Query(int pageIndex, int pageSize, out int totalCount);
     }
 }

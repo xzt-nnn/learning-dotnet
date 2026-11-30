@@ -1,9 +1,9 @@
-// 文件路径：/Models/Entity/ModuleLink.cs
+﻿// 文件路径：/Models/Entity/ModuleLink.cs
 using System;
 
 namespace ExamDemo.Models.Entity
 {
-    /// <summary>模块与链接关联实体，对应 ModuleLink 表（多对多）</summary>
+    /// <summary>模块链接关联实体，对应 ModuleLink 表</summary>
     public class ModuleLink
     {
         public long Id { get; set; }

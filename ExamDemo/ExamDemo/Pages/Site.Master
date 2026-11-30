@@ -21,7 +21,7 @@
         </aside>
         <main class="auth-panel">
             <div class="auth-card">
-                <div class="auth-mobile-brand">权限管理系统</div>
+                <div class="auth-mobile-brand">首页</div>
                 <asp:ContentPlaceHolder ID="MainContent" runat="server" />
             </div>
         </main>

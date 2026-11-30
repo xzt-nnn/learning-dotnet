@@ -1,0 +1,276 @@
+﻿@* 文件路径：/Views/Link/Index.cshtml
+   链接列表 + 新增弹窗 + 删除 + 批量绑定模块 *@
+@model ExamDemo.Models.Common.PagedResult<ExamDemo.Models.Entity.Link>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "链接管理";
+    var modules = ViewBag.Modules as System.Collections.Generic.IList<ExamDemo.Models.Entity.Module>
+        ?? new System.Collections.Generic.List<ExamDemo.Models.Entity.Module>();
+}
+
+<div class="admin-page-head">
+    <h1 class="admin-page-title">链接管理</h1>
+    <p class="admin-page-desc">共 @Model.TotalCount 个链接，当前第 @Model.PageIndex / @(Model.TotalPages == 0 ? 1 : Model.TotalPages) 页</p>
+</div>
+
+<div class="admin-table-head">
+    @*<span class="text-muted">勾选链接后可批量绑定到模块</span>*@
+    <div class="d-flex align-items-center gap-2">
+        <select id="bindModuleId" class="form-select form-select-sm" style="width: 200px;">
+            <option value="">选择模块</option>
+            @foreach (var module in modules)
+            {
+                <option value="@module.Id">@module.ModuleName</option>
+            }
+        </select>
+        <button type="button" class="btn btn-sm btn-outline-primary" id="btnBindLinks">绑定</button>
+        <button type="button" class="btn btn-sm btn-primary" id="btnAddLink">新增链接</button>
+    </div>
+</div>
+
+<table class="table table-bordered table-hover align-middle admin-table">
+    <thead>
+        <tr>
+            <th style="width: 40px;"><input type="checkbox" id="checkAllLinks" title="全选" /></th>
+            <th style="width: 70px;">ID</th>
+            <th>链接名称</th>
+            <th>唯一标识</th>
+            <th>访问地址</th>
+            <th style="width: 170px;">创建时间</th>
+            <th style="width: 170px;">更新时间</th>
+            <th style="width: 150px;">操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Items.Count == 0)
+        {
+            <tr><td colspan="8" class="text-center text-muted">暂无链接数据</td></tr>
+        }
+        else
+        {
+            foreach (var item in Model.Items)
+            {
+    <tr>
+        <td><input type="checkbox" class="link-check" value="@item.Id" /></td>
+        <td>@item.Id</td>
+        <td>@item.LinkName</td>
+        <td><code>@item.LinkCode</code></td>
+        <td>@item.Url</td>
+        <td>@item.CreateTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+        <td>@item.UpdateTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+        <td class="text-center admin-actions">
+            <a class="btn btn-sm btn-outline-secondary"
+               href="@Url.Action("Detail", "Link", new { id = item.Id })">详情</a>
+            <button type="button" class="btn btn-sm btn-outline-danger btn-del-link"
+                    data-id="@item.Id" data-name="@item.LinkName">
+                删除
+            </button>
+        </td>
+    </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@Html.Partial("~/Views/Shared/_AdminPager.ascx", new ExamDemo.Models.Common.PagerModel
+{
+    PageIndex = Model.PageIndex,
+    PageSize = Model.PageSize,
+    TotalPages = Model.TotalPages,
+    TotalCount = Model.TotalCount,
+    Action = "Index",
+    Controller = "Link"
+})
+
+<div class="modal fade" id="linkModal" tabindex="-1" aria-labelledby="linkModalTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="linkModalTitle">新增链接</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+            </div>
+            <div class="modal-body">
+                <form id="linkForm" class="auth-form" autocomplete="off">
+                    @Html.AntiForgeryToken()
+
+                    <div class="form-field">
+                        <label for="linkName">链接名称 <span class="required">*</span></label>
+                        <input id="linkName" name="LinkName" type="text" class="form-control"
+                               placeholder="如：模块列表接口" maxlength="200" />
+                        <div class="field-error" data-for="LinkName"></div>
+                    </div>
+
+                    <div class="form-field">
+                        <label for="linkCode">唯一标识 <span class="required">*</span></label>
+                        <input id="linkCode" name="LinkCode" type="text" class="form-control"
+                               placeholder="如：module.list" maxlength="200" />
+                        <div class="field-error" data-for="LinkCode"></div>
+                    </div>
+
+                    <div class="form-field mb-0">
+                        <label for="linkUrl">访问地址 <span class="required">*</span></label>
+                        <input id="linkUrl" name="Url" type="text" class="form-control"
+                               placeholder="如：/Module/Index" maxlength="1000" />
+                        <div class="field-error" data-for="Url"></div>
+                    </div>
+                </form>
+                <div id="linkFormMsg" class="auth-alert"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                <button type="submit" form="linkForm" class="btn btn-primary" id="linkSaveBtn">保存</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        $(function () {
+            var modal = new bootstrap.Modal(document.getElementById('linkModal'));
+            var $form = $('#linkForm');
+            var $msg = $('#linkFormMsg');
+            var $saveBtn = $('#linkSaveBtn');
+
+            function resetForm() {
+                $msg.removeClass('is-error is-success').text('');
+                $form.find('.field-error').text('');
+                $form.find('.form-control').removeClass('is-invalid');
+            }
+            
+            function showFieldError(field, message) {
+                $form.find('.field-error[data-for="' + field + '"]').text(message);
+                $form.find('[name="' + field + '"]').addClass('is-invalid');
+            }
+
+            $('#btnAddLink').on('click', function () {
+                resetForm();
+                $form[0].reset();
+                modal.show();
+                setTimeout(function () { $('#linkName').trigger('focus'); }, 300);
+            });
+
+            $form.on('submit', function (e) {
+                e.preventDefault();
+                resetForm();
+
+                var linkName = $.trim($('#linkName').val());
+                var linkCode = $.trim($('#linkCode').val());
+                var url = $.trim($('#linkUrl').val());
+                var valid = true;
+
+                if (!linkName) {
+                    showFieldError('LinkName', '链接名称不能为空');
+                    valid = false;
+                }
+                if (!linkCode) {
+                    showFieldError('LinkCode', '唯一标识不能为空');
+                    valid = false;
+                }
+                if (!url) {
+                    showFieldError('Url', '访问地址不能为空');
+                    valid = false;
+                }
+                if (!valid) {
+                    return;
+                }
+
+                $saveBtn.prop('disabled', true).text('保存中...');
+
+                //增加链接
+                $.ajax({
+                    url: '@Url.Action("Add", "Link")',
+                    type: 'POST',
+                    data: {
+                        LinkName: linkName,
+                        LinkCode: linkCode,
+                        Url: url,
+                        __RequestVerificationToken: $form.find('input[name="__RequestVerificationToken"]').val()
+                    },
+                    dataType: 'json'
+                }).done(function (res) {
+                    if (res && res.Code === 200) {
+                        location.reload();
+                    } else {
+                        $msg.addClass('is-error').text((res && res.Message) || '保存失败');
+                    }
+                }).fail(function () {
+                    $msg.addClass('is-error').text('网络异常，请稍后重试');
+                }).always(function () {
+                    $saveBtn.prop('disabled', false).text('保存');
+                });
+            });
+
+            $('#checkAllLinks').on('click', function () {
+                $('.link-check').prop('checked', $(this).prop('checked'));
+            });
+
+            $('#btnBindLinks').on('click', function () {
+                var moduleId = $('#bindModuleId').val();
+                var ids = $('.link-check:checked').map(function () {
+                    return $(this).val();
+                }).get();
+
+                if (!moduleId) {
+                    alert('请先选择要绑定的模块');
+                    return;
+                }
+                if (ids.length === 0) {
+                    alert('请至少勾选一条链接');
+                    return;
+                }
+                if (!confirm('确定把选中的 ' + ids.length + ' 条链接绑定到所选模块吗？')) {
+                    return;
+                }
+
+                //绑定链接
+                $.ajax({
+                    url: '@Url.Action("Bind", "Link")',
+                    type: 'POST',
+                    data: {
+                        ModuleId: moduleId,
+                        LinkIds: ids.join(','),
+                        __RequestVerificationToken: $form.find('input[name="__RequestVerificationToken"]').val()
+                    },
+                    dataType: 'json'
+                }).done(function (res) {
+                    if (res && res.Code === 200) {
+                        alert(res.Message);
+                        location.reload();
+                    } else {
+                        alert((res && res.Message) || '绑定失败');
+                    }
+                }).fail(function () {
+                    alert('网络异常，请稍后重试');
+                });
+            });
+
+            $('.btn-del-link').on('click', function () {
+                var id = $(this).data('id');
+                var name = $(this).data('name');
+
+                if (!confirm('确定删除链接「' + name + '」吗？删除后不可恢复。')) {
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("Delete", "Link")',
+                    type: 'POST',
+                    data: {
+                        id: id,
+                        __RequestVerificationToken: $form.find('input[name="__RequestVerificationToken"]').val()
+                    },
+                    dataType: 'json'
+                }).done(function (res) {
+                    if (res && res.Code === 200) {
+                        location.reload();
+                    } else {
+                        alert((res && res.Message) || '删除失败');
+                    }
+                }).fail(function () {
+                    alert('网络异常，请稍后重试');
+                });
+            });
+        });
+    </script>
+}

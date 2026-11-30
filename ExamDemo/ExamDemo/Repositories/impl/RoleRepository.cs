@@ -1,7 +1,7 @@
 ﻿// 文件路径：/Repositories/Impl/RoleRepository.cs
+using ExamDemo.Models.Entity;
 using System.Collections.Generic;
 using System.Linq;
-using ExamDemo.Models.Entity;
 
 namespace ExamDemo.Repositories.Impl
 {
@@ -20,21 +20,14 @@ namespace ExamDemo.Repositories.Impl
             return _dbContext.Roles.FirstOrDefault(r => r.RoleCode == roleCode);
         }
 
-        public List<long> GetRoleIdsByUserId(long userId)
+        public IList<Role> GetAll()
         {
-            return _dbContext.UserRoles
-                .Where(ur => ur.UserId == userId)
-                .Select(ur => ur.RoleId)
-                .Distinct()
-                .ToList();
+            return _dbContext.Roles.OrderBy(r => r.Id).ToList();
         }
 
-        public List<string> GetRoleCodesByUserId(long userId)
+        public Role GetById(long id)
         {
-            return (from ur in _dbContext.UserRoles
-                    join r in _dbContext.Roles on ur.RoleId equals r.Id
-                    where ur.UserId == userId
-                    select r.RoleCode).Distinct().ToList();
+            return _dbContext.Roles.FirstOrDefault(r => r.Id == id);
         }
     }
 }

@@ -1,33 +1,60 @@
 ﻿@* 文件路径：/Views/Home/Index.cshtml
-   TODO: 临时测试页，仅用于验证登录成功后的登录态，正式首页实现后删除或替换。 *@
+   登录后的首页：功能入口 + 当前登录信息 *@
 @{
-    Layout = null;
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "首页";
     var identity = User.Identity as System.Web.Security.FormsIdentity;
     var ticket = identity == null ? null : identity.Ticket;
 }
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="utf-8" />
-    <title>登录状态（临时测试页）</title>
-</head>
-<body>
-<h2>登录状态（临时测试页）</h2>
-@if (User.Identity.IsAuthenticated && ticket != null)
-{
-    <p style="color:green;">登录成功，当前用户：@User.Identity.Name</p>
-    <p>UserData：@ticket.UserData</p>
-    <p>签发时间：@ticket.IssueDate.ToString("yyyy-MM-dd HH:mm:ss")</p>
-    <p>过期时间：@ticket.Expiration.ToString("yyyy-MM-dd HH:mm:ss")</p>
-}
-else
-{
-    <p style="color:#c00;">当前未登录，请先登录。</p>
-}
-<p>服务器时间：@DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")</p>
-<p>
-    <a href="/Pages/Login.aspx">去登录（WebForms）</a> |
-    <a href="/Auth/Login">去登录（MVC）</a>
-</p>
-</body>
-</html>
+
+<div class="admin-page-head">
+    <h1 class="admin-page-title">欢迎回来，@User.Identity.Name</h1>
+    <p class="admin-page-desc">请选择要进入的功能模块，无权限的操作会跳转到无权限提示页。</p>
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <a class="home-tile" href="@Url.Action("Index", "Module")">
+            <h2 class="home-tile-title">模块管理</h2>
+            <p class="home-tile-desc">查看模块列表，支持分页浏览</p>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a class="home-tile" href="@Url.Action("Index", "Link")">
+            <h2 class="home-tile-title">链接管理</h2>
+            <p class="home-tile-desc">查看模块列表，支持分页浏览</p>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a class="home-tile" href="@Url.Action("Index", "Role")">
+            <h2 class="home-tile-title">角色管理</h2>
+            <p class="home-tile-desc">查看角色模块权限</p>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a class="home-tile" href="@Url.Action("Index", "User")">
+            <h2 class="home-tile-title">用户管理</h2>
+            <p class="home-tile-desc">查看角色列表</p>
+        </a>
+    </div>
+    <div class="col-md-4">
+        <a class="home-tile" href="@Url.Content("~/Pages/Admin/LogList.aspx")">
+            <h2 class="home-tile-title">日志管理</h2>
+            <p class="home-tile-desc">查询登录与操作日志（WebForms 页面）</p>
+        </a>
+    </div>
+</div>
+
+<div class="admin-detail" style="margin-top: 18px;">
+    <dl class="row mb-0">
+        <dt class="col-sm-3">当前用户</dt>
+        <dd class="col-sm-9">@User.Identity.Name</dd>
+        @if (ticket != null)
+        {
+            <dt class="col-sm-3">登录时间</dt>
+            <dd class="col-sm-9">@ticket.IssueDate.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+            <dt class="col-sm-3">登录有效期至</dt>
+            <dd class="col-sm-9">@ticket.Expiration.ToString("yyyy-MM-dd HH:mm:ss")</dd>
+        }
+    </dl>
+</div>

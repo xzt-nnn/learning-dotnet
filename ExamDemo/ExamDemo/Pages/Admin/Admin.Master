@@ -1,0 +1,35 @@
+﻿<%@ Master Language="C#" %>
+<%-- 文件路径：/Pages/Admin/Admin.Master
+     后台管理母版页：顶栏 + 左侧菜单 + 内容区。
+     所有后台 .aspx 页面必须放在 <form runat="server"> 内才能使用服务器控件回发。 --%>
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head runat="server">
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= Page.Title %> - 权限管理系统</title>
+    <link href="<%= ResolveUrl("~/Content/lib/bootstrap.min.css") %>" rel="stylesheet" />
+    <link href="<%= ResolveUrl("~/Content/site.css") %>" rel="stylesheet" />
+</head>
+<body class="admin-body">
+    <form id="adminForm" runat="server">
+        <nav class="navbar admin-navbar">
+            <div class="container-fluid">
+                <span class="navbar-brand mb-0">权限管理系统</span>
+                <span class="admin-current-user">当前用户：<%= Server.HtmlEncode(Context.User.Identity.Name) %></span>
+            </div>
+        </nav>
+        <div class="container-fluid">
+            <div class="row">
+                <aside class="col-lg-2 admin-sidebar">
+                    <a class="admin-menu-item active" href="<%= ResolveUrl("~/Pages/Admin/LogList.aspx") %>">日志管理</a>
+                </aside>
+                <main class="col-lg-10 admin-main">
+                    <asp:ContentPlaceHolder ID="MainContent" runat="server" />
+                </main>
+            </div>
+        </div>
+    </form>
+    <asp:ContentPlaceHolder ID="ScriptContent" runat="server" />
+</body>
+</html>

@@ -151,6 +151,10 @@
     <Content Include="Content\lib\bootstrap.min.css" />
     <Content Include="Content\site.css" />
     <Content Include="Global.asax" />
+    <Content Include="Pages\Admin\Admin.Master" />
+    <Content Include="Pages\Admin\LogDetail.aspx" />
+    <Content Include="Pages\Admin\LogList.aspx" />
+    <Content Include="Pages\Admin\NoPermission.aspx" />
     <Content Include="Pages\Login.aspx" />
     <Content Include="Pages\Register.aspx" />
     <Content Include="Pages\Site.Master" />
@@ -166,6 +170,9 @@
     <Content Include="Views\Auth\Register.cshtml" />
     <Content Include="Views\Auth\_Csrf.cshtml" />
     <Content Include="Views\Home\Index.cshtml" />
+    <Content Include="Views\Shared\_AdminLayout.cshtml" />
+    <Content Include="Views\Shared\_AdminPager.ascx" />
+    <Content Include="Views\Shared\_CheckList.ascx" />
     <Content Include="Views\Shared\_Layout.cshtml" />
     <Content Include="Web.config" />
   </ItemGroup>
@@ -175,8 +182,24 @@
     <Compile Include="App_Start\RouteConfig.cs" />
     <Compile Include="Controllers\AuthController.cs" />
     <Compile Include="Controllers\HomeController.cs" />
+    <Compile Include="Controllers\LinkController.cs" />
+    <Compile Include="Controllers\ModuleController.cs" />
+    <Compile Include="Controllers\RoleController.cs" />
+    <Compile Include="Controllers\UserController.cs" />
+    <Compile Include="Filters\AdminAuthorizeAttribute.cs" />
     <Compile Include="Filters\AntiForgeryExceptionFilter.cs" />
     <Compile Include="Global.asax.cs" />
+    <Compile Include="Infrastructure\Utils.cs" />
+    <Compile Include="Models\DTO\AssignModulesRequest.cs" />
+    <Compile Include="Models\DTO\AssignRolesRequest.cs" />
+    <Compile Include="Models\DTO\BindLinksRequest.cs" />
+    <Compile Include="Models\DTO\LinkAddRequest.cs" />
+    <Compile Include="Models\DTO\LinkUpdateRequest.cs" />
+    <Compile Include="Models\DTO\ModuleAddRequest.cs" />
+    <Compile Include="Models\Entity\Link.cs" />
+    <Compile Include="Models\Entity\Module.cs" />
+    <Compile Include="Models\Entity\ModuleLink.cs" />
+    <Compile Include="Models\Entity\RoleModule.cs" />
     <Compile Include="Pages\Login.aspx.cs">
       <SubType>ASPXCodeBehind</SubType>
       <DependentUpon>Login.aspx</DependentUpon>
@@ -185,6 +208,23 @@
       <SubType>ASPXCodeBehind</SubType>
       <DependentUpon>Register.aspx</DependentUpon>
     </Compile>
+    <Compile Include="Pages\Admin\AdminPageBase.cs">
+      <SubType>ASPXCodeBehind</SubType>
+    </Compile>
+    <Compile Include="Pages\Admin\LogDetail.aspx.cs">
+      <SubType>ASPXCodeBehind</SubType>
+      <DependentUpon>LogDetail.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\Admin\LogDetail.aspx.designer.cs">
+      <DependentUpon>LogDetail.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\Admin\LogList.aspx.cs">
+      <SubType>ASPXCodeBehind</SubType>
+      <DependentUpon>LogList.aspx</DependentUpon>
+    </Compile>
+    <Compile Include="Pages\Admin\LogList.aspx.designer.cs">
+      <DependentUpon>LogList.aspx</DependentUpon>
+    </Compile>
     <Compile Include="Infrastructure\CaptchaHelper.cs" />
     <Compile Include="Infrastructure\FormsAuthHelper.cs" />
     <Compile Include="Infrastructure\IRedisHelper.cs" />
@@ -192,42 +232,63 @@
     <Compile Include="Infrastructure\RedisHelper.cs" />
     <Compile Include="Infrastructure\RedisKeys.cs" />
     <Compile Include="Models\Common\OperationTypeEnum.cs" />
+    <Compile Include="Models\Common\OperationTypeHelper.cs" />
+    <Compile Include="Models\Common\PagedResult.cs" />
+    <Compile Include="Models\Common\PagerModel.cs" />
+    <Compile Include="Models\Common\CheckListItem.cs" />
+    <Compile Include="Models\Common\CheckListModel.cs" />
     <Compile Include="Models\Common\PermissionDbContext.cs" />
     <Compile Include="Models\Common\Result.cs" />
     <Compile Include="Models\Common\RoleCodes.cs" />
     <Compile Include="Models\DTO\CaptchaVO.cs" />
+    <Compile Include="Models\DTO\LogDetailVO.cs" />
+    <Compile Include="Models\DTO\LogListItemVO.cs" />
+    <Compile Include="Models\DTO\LogQuery.cs" />
     <Compile Include="Models\DTO\LoginRequest.cs" />
     <Compile Include="Models\DTO\LoginVO.cs" />
-    <Compile Include="Models\DTO\ModuleVO.cs" />
     <Compile Include="Models\DTO\RegisterRequest.cs" />
-    <Compile Include="Models\Entity\Link.cs" />
-    <Compile Include="Models\Entity\Module.cs" />
-    <Compile Include="Models\Entity\ModuleLink.cs" />
     <Compile Include="Models\Entity\OperationLog.cs" />
     <Compile Include="Models\Entity\Role.cs" />
-    <Compile Include="Models\Entity\RoleModule.cs" />
     <Compile Include="Models\Entity\User.cs" />
     <Compile Include="Models\Entity\UserRole.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Repositories\ILinkRepository.cs" />
     <Compile Include="Repositories\ILogRepository.cs" />
-    <Compile Include="Repositories\impl\LinkRepository.cs" />
+    <Compile Include="Repositories\IModuleLinkRepository.cs" />
+    <Compile Include="Repositories\IModuleRepository.cs" />
     <Compile Include="Repositories\impl\LogRepository.cs" />
     <Compile Include="Repositories\impl\ModuleRepository.cs" />
     <Compile Include="Repositories\impl\RoleRepository.cs" />
     <Compile Include="Repositories\impl\UserRepository.cs" />
-    <Compile Include="Repositories\IModuleRepository.cs" />
+    <Compile Include="Repositories\impl\UserRoleRepository.cs" />
+    <Compile Include="Repositories\IRoleModuleRepository.cs" />
     <Compile Include="Repositories\IRoleRepository.cs" />
     <Compile Include="Repositories\IUserRepository.cs" />
+    <Compile Include="Repositories\impl\LinkRepository.cs" />
+    <Compile Include="Repositories\impl\ModuleLinkRepository.cs" />
+    <Compile Include="Repositories\impl\RoleModuleRepository.cs" />
+    <Compile Include="Repositories\IUserRoleRepository.cs" />
     <Compile Include="Services\IAuthService.cs" />
+    <Compile Include="Services\ILinkService.cs" />
     <Compile Include="Services\ILogService.cs" />
-    <Compile Include="Services\IUserPermissionService.cs" />
+    <Compile Include="Services\IModuleService.cs" />
     <Compile Include="Services\impl\AuthService.cs" />
     <Compile Include="Services\impl\LogService.cs" />
-    <Compile Include="Services\Impl\UserPermissionService.cs" />
+    <Compile Include="Services\impl\ModuleService.cs" />
+    <Compile Include="Services\impl\LinkService.cs" />
+    <Compile Include="Services\impl\RoleService.cs" />
+    <Compile Include="Services\impl\UserService.cs" />
+    <Compile Include="Services\IRoleService.cs" />
+    <Compile Include="Services\IUserService.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />
+    <Content Include="Views\Module\Index.cshtml" />
+    <Content Include="Views\Link\Index.cshtml" />
+    <Content Include="Views\Link\Detail.cshtml" />
+    <Content Include="Views\Role\Index.cshtml" />
+    <Content Include="Views\Module\Detail.cshtml" />
+    <Content Include="Views\User\Index.cshtml" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>
@@ -237,7 +298,6 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Controllers\Admin\" />
-    <Folder Include="Pages\Admin\" />
     <Folder Include="Views\Admin\Config\" />
     <Folder Include="Views\Admin\Log\" />
     <Folder Include="Views\Admin\Permission\" />

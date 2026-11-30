@@ -1,0 +1,177 @@
+﻿@* 文件路径：/Views/User/Index.cshtml
+    用户列表（分页）+ 每个用户的角色分配弹窗（全量同步） *@
+@model ExamDemo.Models.Common.PagedResult<ExamDemo.Models.Entity.User>
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "用户管理";
+    var roles = ViewBag.Roles as System.Collections.Generic.IList<ExamDemo.Models.Entity.Role>
+        ?? new System.Collections.Generic.List<ExamDemo.Models.Entity.Role>();
+    var userRoleMap = ViewBag.UserRoleMap as System.Collections.Generic.IDictionary<long, System.Collections.Generic.IList<long>>
+        ?? new System.Collections.Generic.Dictionary<long, System.Collections.Generic.IList<long>>();
+}
+
+<div class="admin-page-head">
+    <h1 class="admin-page-title">用户管理</h1>
+    <p class="admin-page-desc">共 @Model.TotalCount 个用户，当前第 @Model.PageIndex / @(Model.TotalPages == 0 ? 1 : Model.TotalPages) 页</p>
+</div>
+
+<div id="userToken" class="d-none">
+    @Html.AntiForgeryToken()
+</div>
+
+<table class="table table-bordered table-hover align-middle admin-table">
+    <thead>
+        <tr>
+            <th style="width: 70px;">ID</th>
+            <th>用户名</th>
+            <th style="width: 90px;">状态</th>
+            <th style="width: 170px;">最近登录</th>
+            <th style="width: 170px;">注册时间</th>
+            <th style="width: 110px;">已分配角色</th>
+            <th style="width: 120px;">操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (Model.Items.Count == 0)
+        {
+            <tr><td colspan="7" class="text-center text-muted">暂无用户数据</td></tr>
+        }
+        else
+        {
+            foreach (var item in Model.Items)
+            {
+                System.Collections.Generic.IList<long> assigned;
+                if (!userRoleMap.TryGetValue(item.Id, out assigned))
+                {
+                    assigned = new System.Collections.Generic.List<long>();
+                }
+
+                <tr>
+                    <td>@item.Id</td>
+                    <td>@item.UserName</td>
+                    <td>
+                        @if (item.IsBanned)
+                        {
+                            <span class="badge bg-danger">封禁</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">正常</span>
+                        }
+                    </td>
+                    <td>@(item.LastLoginTime.HasValue ? item.LastLoginTime.Value.ToString("yyyy-MM-dd HH:mm:ss") : "—")</td>
+                    <td>@item.CreateTime.ToString("yyyy-MM-dd HH:mm:ss")</td>
+                    <td>@assigned.Count 个</td>
+                    <td class="text-center admin-actions">
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                data-bs-toggle="modal" data-bs-target="#userRoleModal_@item.Id">
+                            分配角色
+                        </button>
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@Html.Partial("~/Views/Shared/_AdminPager.ascx", new ExamDemo.Models.Common.PagerModel
+{
+    PageIndex = Model.PageIndex,
+    PageSize = Model.PageSize,
+    TotalPages = Model.TotalPages,
+    TotalCount = Model.TotalCount,
+    Action = "Index",
+    Controller = "User"
+})
+
+@foreach (var item in Model.Items)
+{
+    System.Collections.Generic.IList<long> assigned;
+    if (!userRoleMap.TryGetValue(item.Id, out assigned))
+    {
+        assigned = new System.Collections.Generic.List<long>();
+    }
+
+    <div class="modal fade user-role-modal" id="userRoleModal_@item.Id" tabindex="-1"
+         data-user-id="@item.Id" data-user-name="@item.UserName" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">分配角色 · @item.UserName</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="关闭"></button>
+                </div>
+                <div class="modal-body">
+                    @{
+                        var roleItems = new System.Collections.Generic.List<ExamDemo.Models.Common.CheckListItem>();
+                        foreach (var role in roles)
+                        {
+                            roleItems.Add(new ExamDemo.Models.Common.CheckListItem
+                            {
+                                Value = role.Id,
+                                Text = role.RoleName + "（" + role.RoleCode + "）",
+                                Checked = assigned.Contains(role.Id)
+                            });
+                        }
+                    }
+                    @Html.Partial("~/Views/Shared/_CheckList.ascx", new ExamDemo.Models.Common.CheckListModel
+                    {
+                        Items = roleItems,
+                        CssClass = "role-check",
+                        IdPrefix = "role_" + item.Id,
+                        EmptyText = "暂无角色数据"
+                    })
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary btn-save-role">保存</button>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@section scripts {
+    <script>
+        $(function () {
+            var token = $('#userToken input[name="__RequestVerificationToken"]').val();
+
+            $('.user-role-modal').each(function () {
+                var $modalEl = $(this);
+                var modal = new bootstrap.Modal(this);
+
+                $modalEl.find('.btn-save-role').on('click', function () {
+                    var userId = $modalEl.data('user-id');
+                    var userName = $modalEl.data('user-name');
+                    var ids = $modalEl.find('.role-check:checked').map(function () {
+                        return $(this).val();
+                    }).get();
+
+                    if (!confirm('确定保存用户「' + userName + '」的角色吗？取消勾选的角色将被解绑。')) {
+                        return;
+                    }
+
+                    $.ajax({
+                        url: '@Url.Action("Assign", "User")',
+                        type: 'POST',
+                        data: {
+                            UserId: userId,
+                            RoleIds: ids.join(','),
+                            __RequestVerificationToken: token
+                        },
+                        dataType: 'json'
+                    }).done(function (res) {
+                        if (res && res.Code === 200) {
+                            modal.hide();
+                            alert(res.Message);
+                            location.reload();
+                        } else {
+                            alert((res && res.Message) || '保存失败');
+                        }
+                    }).fail(function () {
+                        alert('网络异常，请稍后重试');
+                    });
+                });
+            });
+        });
+    </script>
+}

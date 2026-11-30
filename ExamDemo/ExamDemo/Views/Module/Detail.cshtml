@@ -1,0 +1,178 @@
+﻿@* 文件路径：/Views/Module/Detail.cshtml
+    模块详情：编辑基本信息 + 查看已绑定角色并解绑 *@
+@model ExamDemo.Models.Entity.Module
+@{
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+    ViewBag.Title = "模块详情";
+    var roles = ViewBag.Roles as System.Collections.Generic.IList<ExamDemo.Models.Entity.Role>
+        ?? new System.Collections.Generic.List<ExamDemo.Models.Entity.Role>();
+}
+
+<div class="admin-page-head">
+    <div class="admin-table-head">
+        <h1 class="admin-page-title">模块详情</h1>
+        <a class="btn btn-sm btn-outline-secondary" href="@Url.Action("Index", "Module")">返回列表</a>
+    </div>
+    <p class="admin-page-desc">
+        ID：@Model.Id ｜ 创建时间：@Model.CreateTime.ToString("yyyy-MM-dd HH:mm:ss")
+        ｜ 更新时间：@Model.UpdateTime.ToString("yyyy-MM-dd HH:mm:ss")
+    </p>
+</div>
+
+<div class="admin-detail">
+    <form id="detailForm" class="auth-form" autocomplete="off">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="id" value="@Model.Id" />
+
+        <div class="form-field">
+            <label for="moduleName">模块名称 <span class="required">*</span></label>
+            <input id="moduleName" name="ModuleName" type="text" class="form-control"
+                   maxlength="100" value="@Model.ModuleName" />
+            <div class="field-error" data-for="ModuleName"></div>
+        </div>
+
+        <div class="form-field">
+            <label for="remark">备注</label>
+            <textarea id="remark" name="Remark" class="form-control"
+                      rows="3" maxlength="500">@Model.Remark</textarea>
+            <div class="field-error" data-for="Remark"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="saveBtn">保存修改</button>
+    </form>
+    <div id="detailMsg" class="auth-alert"></div>
+</div>
+
+<div class="admin-page-head" style="margin-top: 28px;">
+    <h2 class="admin-page-title" style="font-size: 17px;">已绑定角色</h2>
+    <p class="admin-page-desc">共 @roles.Count 个角色，解绑只删除角色与模块的关联，不会删除角色或模块</p>
+</div>
+
+<table class="table table-bordered table-hover align-middle admin-table">
+    <thead>
+        <tr>
+            <th style="width: 70px;">ID</th>
+            <th>角色名称</th>
+            <th>角色编码</th>
+            <th>备注</th>
+            <th style="width: 120px;">操作</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (roles.Count == 0)
+        {
+            <tr><td colspan="5" class="text-center text-muted">该模块还未分配给任何角色</td></tr>
+        }
+        else
+        {
+            foreach (var role in roles)
+            {
+                bool isSuperAdmin = role.RoleCode == ExamDemo.Models.Common.RoleCodes.SuperAdmin;
+
+                <tr>
+                    <td>@role.Id</td>
+                    <td>@role.RoleName</td>
+                    <td><code>@role.RoleCode</code></td>
+                    <td>@role.Remark</td>
+                    <td>
+                        @if (isSuperAdmin)
+                        {
+                            <span class="badge bg-secondary">系统内置</span>
+                        }
+                        else
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-danger btn-unbind-role"
+                                    data-role-id="@role.Id" data-role-name="@role.RoleName">
+                                解除绑定
+                            </button>
+                        }
+                    </td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>
+
+@section scripts {
+    <script>
+        $(function () {
+            var $form = $('#detailForm'); //根据 id `detailForm` 找到页面上对应的表单元素，返回一个 jQuery 对象
+            var $msg = $('#detailMsg');
+            var $saveBtn = $('#saveBtn');
+
+            function showFieldError(field, message) {
+                $form.find('.field-error[data-for="' + field + '"]').text(message);
+                $form.find('[name="' + field + '"]').addClass('is-invalid');
+            }
+
+            $form.on('submit', function (e) {
+                e.preventDefault();
+
+                $msg.removeClass('is-error is-success').text('');
+                $form.find('.field-error').text('');
+                $form.find('.form-control').removeClass('is-invalid');
+
+                var moduleName = $.trim($('#moduleName').val());
+                var remark = $.trim($('#remark').val());
+
+                if (!moduleName) {
+                    showFieldError('ModuleName', '模块名称不能为空');
+                    return;
+                }
+
+                $saveBtn.prop('disabled', true).text('保存中...');
+
+                $.ajax({
+                    url: '@Url.Action("Update", "Module")',
+                    type: 'POST',
+                    data: {
+                        id: $form.find('input[name="id"]').val(),
+                        ModuleName: moduleName,
+                        Remark: remark,
+                        __RequestVerificationToken: $form.find('input[name="__RequestVerificationToken"]').val()
+                    },
+                    dataType: 'json'
+                }).done(function (res) {
+                    if (res && res.Code === 200) {
+                        alert(res.Message);
+                        location.reload();
+                    } else {
+                        $msg.addClass('is-error').text((res && res.Message) || '保存失败');
+                    }
+                }).fail(function () {
+                    $msg.addClass('is-error').text('网络异常，请稍后重试');
+                }).always(function () {
+                    $saveBtn.prop('disabled', false).text('保存修改');
+                });
+            });
+
+            $('.btn-unbind-role').on('click', function () {
+                var roleId = $(this).data('role-id');
+                var roleName = $(this).data('role-name');
+
+                if (!confirm('确定把角色「' + roleName + '」从该模块中解绑吗？')) {
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.Action("UnbindRole", "Module")',
+                    type: 'POST',
+                    data: {
+                        moduleId: $form.find('input[name="id"]').val(),
+                        roleId: roleId,
+                        __RequestVerificationToken: $form.find('input[name="__RequestVerificationToken"]').val()
+                    },
+                    dataType: 'json'
+                }).done(function (res) {
+                    if (res && res.Code === 200) {
+                        location.reload();
+                    } else {
+                        alert((res && res.Message) || '解除绑定失败');
+                    }
+                }).fail(function () {
+                    alert('网络异常，请稍后重试');
+                });
+            });
+        });
+    </script>
+}

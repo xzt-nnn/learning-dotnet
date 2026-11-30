@@ -1,0 +1,54 @@
+﻿@* 文件路径：/Views/Shared/_AdminLayout.cshtml
+   登录后的后台母版页：顶栏 + 左侧菜单 + 内容区，与 WebForms 的 Pages/Admin/Admin.Master 保持同一视觉 *@
+@{
+    var pageTitle = ViewBag.Title ?? "首页";
+    string currentController = ViewContext.RouteData.Values["controller"] as string ?? "";
+}
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@pageTitle - 权限管理系统</title>
+    <link href="@Url.Content("~/Content/lib/bootstrap.min.css")" rel="stylesheet" />
+    <link href="@Url.Content("~/Content/site.css")" rel="stylesheet" />
+</head>
+<body class="admin-body">
+    <nav class="navbar admin-navbar">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0">权限管理系统</span>
+            <span class="admin-current-user">当前用户：@User.Identity.Name</span>
+            @using (Html.BeginForm("Logout","Auth",FormMethod.Post,new { @class = "m-0" }))
+            {
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-sm btn-outline-light">退出登录</button>
+            }
+        </div>
+    </nav>
+    <div class="container-fluid">
+        <div class="row">
+            <aside class="col-lg-2 admin-sidebar">
+                <a class="admin-menu-item @(currentController == "Home" ? "active" : "")"
+                   href="@Url.Action("Index", "Home")">首页</a>
+                <a class="admin-menu-item @(currentController == "Module" ? "active" : "")"
+                   href="@Url.Action("Index", "Module")">模块管理</a>
+                <a class="admin-menu-item @(currentController == "Link" ? "active" : "")"
+                   href="@Url.Action("Index", "Link")">链接管理</a>
+                <a class="admin-menu-item @(currentController == "Role" ? "active" : "")"
+                   href="@Url.Action("Index", "Role")">角色模块管理</a>
+                <a class="admin-menu-item @(currentController == "User" ? "active" : "")"
+                   href="@Url.Action("Index", "User")">用户管理</a>
+                <a class="admin-menu-item" href="@Url.Content("~/Pages/Admin/LogList.aspx")">日志管理</a>
+            </aside>
+            <main class="col-lg-10 admin-main">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="@Url.Content("~/Scripts/jquery-3.6.0.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/lib/bootstrap.bundle.min.js")"></script>
+    <script src="@Url.Content("~/Scripts/auth.js")"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

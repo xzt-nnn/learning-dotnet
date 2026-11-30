@@ -110,7 +110,7 @@ namespace ExamDemo.Services.Impl
 
                 _userRepository.Add(user);
                 
-                //防止用户拿着不存在的账号一直登录，导致注册后去登录就显示锁定
+                //防止用户拿着不存在的账号一直注册，导致注册后去登录就显示锁定
                 _redisHelper.Delete(RedisKeys.LoginFail(request.UserName,clientIp));
                 _redisHelper.Delete(RedisKeys.LoginLock(request.UserName, clientIp));
                 // 5. 成功日志（不记录密码、验证码明文）

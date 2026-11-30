@@ -1,13 +1,12 @@
-// 文件路径：/Repositories/Impl/ModuleRepository.cs
+﻿using ExamDemo.Models.Entity;
 using System.Collections.Generic;
 using System.Linq;
-using ExamDemo.Models.Entity;
 
-namespace ExamDemo.Repositories.Impl
+namespace ExamDemo.Repositories
 {
-    /// <summary>模块数据访问实现</summary>
     public class ModuleRepository : IModuleRepository
     {
+
         private readonly PermissionDbContext _dbContext;
 
         public ModuleRepository(PermissionDbContext dbContext)
@@ -15,28 +14,64 @@ namespace ExamDemo.Repositories.Impl
             _dbContext = dbContext;
         }
 
-        public List<long> GetEnabledModuleIdsByRoleIds(List<long> roleIds)
+        public void Add(Module module)
         {
-            if (roleIds == null || roleIds.Count == 0)
+            _dbContext.Modules.Add(module);
+            _dbContext.SaveChanges();
+        }
+
+        public bool ExistsName(string moduleName, long excludeId = 0)
+        {
+            return _dbContext.Modules.Any(m => m.ModuleName == moduleName && m.Id != excludeId);
+        }
+
+        public Module GetById(long id)
+        {
+            return _dbContext.Modules.Find(id);
+        }
+
+        public void Update(Module module)
+        {
+            _dbContext.Entry(module).State = System.Data.Entity.EntityState.Modified;
+            _dbContext.SaveChanges();
+        }
+
+        public bool Delete(long id)
+        {
+            Module module = _dbContext.Modules.Find(id);
+            if (module == null)
             {
-                return new List<long>();
+                return false;
             }
 
-            // 禁用模块视为无权，因此这里直接过滤 IsEnabled
-            return (from rm in _dbContext.RoleModules
-                    join m in _dbContext.Modules on rm.ModuleId equals m.Id
-                    where roleIds.Contains(rm.RoleId) && m.IsEnabled
-                    select rm.ModuleId).Distinct().ToList();
+            _dbContext.Modules.Remove(module);
+            _dbContext.SaveChanges();
+            return true;
         }
 
-        public List<Module> GetEnabledModules()
+        public int CountRoleModules(long moduleId)
         {
-            return _dbContext.Modules.Where(m => m.IsEnabled).ToList();
+            return _dbContext.RoleModules.Count(rm => rm.ModuleId == moduleId);
         }
 
-        public List<Module> GetAllModules()
+        public int CountModuleLinks(long moduleId)
         {
-            return _dbContext.Modules.ToList();
+            return _dbContext.ModuleLinks.Count(ml => ml.ModuleId == moduleId);
+        }
+
+        public IList<Module> Query(int pageIndex, int pageSize, out int totalCount)
+        {
+            totalCount = _dbContext.Modules.Count();
+            return _dbContext.Modules
+                .OrderByDescending(m => m.Id)
+                .Skip((pageIndex - 1) * pageSize)
+                .Take(pageSize)
+                .ToList();
+        }
+
+        public IList<Module> GetAll()
+        {
+            return _dbContext.Modules.OrderBy(m => m.ModuleName).ToList();
         }
     }
 }
