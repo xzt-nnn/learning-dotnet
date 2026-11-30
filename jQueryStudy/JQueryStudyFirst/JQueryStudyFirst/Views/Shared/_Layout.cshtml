@@ -1,0 +1,18 @@
+﻿<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>jQuery 学习 Demo</title>
+    @* 后续 jQuery 放这里，或者页面底部 *@
+</head>
+<body>
+    <div class="container">
+        @RenderBody()
+    </div>
+
+    @* 推荐底部引入，老项目很多放这里 *@
+    @*<script src="~/Scripts/jquery-1.11.3.js"></script>*@
+    <script src="https://code.jquery.com/jquery-1.11.3.js"></script>
+    @RenderSection("scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,294 @@
+﻿@*<h2>jQuery测试页面</h2>
+    <div id="testBox">Hello</div>
+    <div id="box1">我是ID选择器测试</div>
+
+    <h2>jQuery测试页面</h2>
+    <div class="item">条目A</div>
+    <div class="item">条目B</div>
+    <div class="item">条目C</div>
+
+    <h2>jQuery测试页面</h2>
+    <p>第一段</p>
+    <p>第二段</p>
+
+    <h2>层架选择器</h2>
+    <div id="wrap">
+        <p>直接子p</p>
+        <div>
+            <p>深层里面的p</p>
+        </div>
+    </div>
+
+    <h2>表单选择器</h2>
+    <input id="1" type="text" name="Account" value="测试账号"/>
+    <input type="checkbox" checked/> 同意协议
+
+    @section scripts{
+        <script>
+
+        $(function(){
+            console.log($("[name='Account']").val());
+            console.log($("[id='1']").val());
+            console.log($(":checked").length);
+        })
+
+        $(function(){
+            //wrap下面的所有p
+            $("#wrap p").css("color","blue");
+            //wrap的直接子p
+            $("#wrap > p").css("font-weight","bold");
+        })
+
+        $(function () {
+            //id:直接用#+名字来选中
+            console.log("jQuery版本：" + $.fn.jquery)
+            setTimeout(function () {
+                $("#testBox").text("jQuery加载成功")
+            },2000)
+            setTimeout(function(){
+                $("#box1").text("我被选中了")
+            },2000)
+        })
+
+        //class:用#+.+名字来选中
+        $(function(){
+            $(".item").css("color","red")
+        })
+
+        //标签选择器：直接用名字来选中
+        $(function(){
+            $("p").css("font-size","20px")
+        })
+
+        //组合选择器
+        $("#box1, .item, p").css("backgroud","#eee")
+
+        //层级选择器
+
+        </script>
+    }*@
+
+@* <!DOCTYPE html>
+<html>
+<head>
+    <title>jQuery 选择器测试</title>
+    <style>
+        body {
+            font-family: Consolas, "Microsoft YaHei";
+            padding: 20px;
+        }
+
+        .row {
+            margin: 10px 0;
+        }
+
+        #result {
+            background: #f5f5f5;
+            padding: 10px;
+            border: 1px solid #ddd;
+            min-height: 80px;
+            white-space: pre-line;
+        }
+
+        table {
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+            table td, table th {
+                border: 1px solid #ccc;
+                padding: 6px 14px;
+            }
+    </style>
+</head>
+<body>
+
+    <h2>jQuery 选择器测试</h2>
+
+    <div class="row">
+        <label>账号：</label>
+        <input type="text" name="Account" value="测试账号">
+        <label>密码：</label>
+        <input type="password" name="Password" value="123456">
+    </div>
+
+    <div class="row">
+        <span>爱好：</span>
+        <input type="checkbox" name="hobby" value="1" checked> 篮球
+        <input type="checkbox" name="hobby" value="2"> 足球
+        <input type="checkbox" name="hobby" value="3" checked> 游泳
+        <input type="checkbox" name="hobby" value="4"> 跑步
+    </div>
+
+    <div class="row">
+        <input type="button" id="btnAttr" value="1. 测试属性选择器">
+        <input type="button" id="btnChecked" value="2. 测试 :checked">
+        <input type="button" id="btnProp" value="3. 测试 prop 判断勾选">
+        <input type="button" id="btnInput" value="4. 测试 :input">
+        <input type="button" id="btnClear" value="清空结果">
+    </div>
+
+    <div class="row">
+        <div id="result">结果区：</div>
+    </div>
+
+    <table id="userTable">
+        <thead>
+            <tr><th>选</th><th>姓名</th><th>操作</th></th></tr>
+        </thead>
+        <tbody>
+            <tr data-id="101"><td><input type="checkbox" class="chk" value="101"></td><td>张三</td><td><input type="button" class="delBtn" value="删除"></td></tr>
+            <tr data-id="102"><td><input type="checkbox" class="chk" value="102"></td><td>李四</td><td><input type="button" class="delBtn" value="删除"></td></tr>
+            <tr data-id="103"><td><input type="checkbox" class="chk" value="103"></td><td>王五</td><td><input type="button" class="delBtn" value="删除"></td></tr>
+        </tbody>
+    </table>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/1.11.3/jquery.js"></script>
+
+    <script>
+        function show(msg){
+            $("#result").append("\n"+msg);
+            console.log(msg);
+        }
+
+        //1.属性选择器
+        $("#btnAttr").click(function(){
+            var account=$("[name='Account']").val();
+            var password=$("[name='Password']").val();
+            show("账号：" + account);
+
+            //赋值
+            $("[name='Account']").val();
+            show("改完后账号的值："+$("[name=Account]").val());
+        })
+
+        //2. :checked取勾选成果
+        $("#btnChecked").click(function(){
+            var count = $("input[name='hobby']:checked").length;
+            show("勾选数量："+count);
+
+            var vals = [];
+
+            $("input[name='hobby']:checked").each(function(){
+                vals.push($(this).val());
+            });
+
+            show("勾选值="+vals.join(","));
+        })
+
+        //3.prop 判断单个复选框状态
+        $("#btnProp").click(function(){
+            var first = $("input[name='hobby']").first();
+            show("第一个复选框 prop="+first.prop("checked"));
+            show("第一个复选框 attr="+first.attr("checked"));
+
+            //反选演示
+            first.prop("checked",!first.prop("checked"));
+            show("反选后 prop="+first.prop("checked"));
+        })
+
+        //4. :input 覆盖 input/select/textarea，比$("input")范围大
+        $("#btnInput").click(function(){
+            show(":input 数量"+$(":input").length);
+            show("input 数量"+$("input").length);
+        })
+
+        //5. 事件委托：表格删除按钮（后面动态加行也不会失效）
+        $("#userTable").on("click",".delBtn",function(){
+            var id=$(this).closest("tr").data("id");
+            show("点到了删除按钮，行id="+id);
+        })
+
+        // 6. 勾选变化时实时统计
+        $("#userTable").on("change", ".chk", function () {
+            show("表格已勾选行 = " + $("#userTable .chk:checked").length);
+        });
+
+    </script> *@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>事件绑定与委托</title>
+    <style>
+        body { font-family: Consolas, "Microsoft YaHei"; padding: 20px; }
+        .panel { border: 1px solid #ccc; padding: 10px; margin: 12px 0; }
+        .panel h3 { margin: 0 0 8px 0; font-size: 15px; }
+        .btn { margin: 3px; }
+        #log { background: #f5f5f5; border: 1px solid #ddd; padding: 8px; height: 160px; overflow-y: auto; margin-top: 12px; }
+    </style>
+</head>
+<body>
+
+<h2>事件绑定 vs 事件委托</h2>
+
+<div class="panel" id="panelA">
+    <h3>A 区：直接绑定（$(".btn").click(...)）</h3>
+    <div id="listA">
+        <button class="btn" data-id="1">按钮 1</button>
+    </div>
+</div>
+
+<div class="panel" id="panelB">
+    <h3>B 区：事件委托（$("#listB").on("click", ".btn", ...)）</h3>
+    <div id="listB">
+        <button class="btn" data-id="1">按钮 1</button>
+    </div>
+</div>
+
+<div>
+    <input type="button" id="addBtn" value="动态添加一行（A、B 各加一个）">
+    <input type="button" id="clearBtn" value="清空日志">
+    <input type="button" id="bindAgainBtn" value="给 A 区重新绑定一次">
+</div>
+
+<div id="log">日志：</div>
+
+<script src="https://cdn.bootcdn.net/ajax/libs/jquery/1.11.3/jquery.js"></script>
+<script>
+$(function () {
+
+    var seed = 1;
+
+    function log(msg) {
+        $("#log").append("<div>" + msg + "</div>");
+        console.log(msg);
+    }
+
+    // ============ A 区：直接绑定（只对当前已存在的 .btn 生效）============
+    bindA();
+
+    function bindA() {
+        $("#listA .btn").click(function () {
+            log("A 区收到点击，id = " + $(this).data("id"));
+        });
+    }
+
+    // ============ B 区：事件委托（父容器挂载，动态元素自动生效）============
+    $("#listB").on("click", ".btn", function () {
+        log("B 区收到点击，id = " + $(this).data("id"));
+    });
+
+    // ============ 动态添加按钮 ============
+    $("#addBtn").click(function () {
+        seed++;
+        $("#listA").append('<button class="btn" data-id="' + seed + '">按钮 ' + seed + '</button>');
+        $("#listB").append('<button class="btn" data-id="' + seed + '">按钮 ' + seed + '</button>');
+        log("已分别向 A、B 两区添加「按钮 " + seed + "」");
+    });
+
+    // 重新给 A 区绑一次，演示"补绑"能救回来
+    $("#bindAgainBtn").click(function () {
+        bindA();
+        log("已重新给 A 区所有按钮绑定 click");
+    });
+
+    $("#clearBtn").click(function () {
+        $("#log").text("日志：");
+    });
+
+});
+</script>
+
+</body>
+</html>

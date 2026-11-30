@@ -14,6 +14,8 @@ namespace LibraryDemo.App_Start
 
         public static void RegisterDependencies()
         {
+            var assembly = Assembly.GetExecutingAssembly();
+
             var builder = new ContainerBuilder();
 
             //1.注册程序中的所有Controller，交给容器创建
@@ -24,24 +26,30 @@ namespace LibraryDemo.App_Start
                 .AsSelf()//这个就是用本命注册，此时取也要用本名取
                 .InstancePerRequest();
 
-            //3.注入业务服务
-            builder.RegisterType<BookService>()
-                .As<IBookService>()
+            ////3.注入业务服务
+            //builder.RegisterType<BookService>()
+            //    .As<IBookService>()
+            //    .InstancePerRequest();
+
+            //builder.RegisterType<CategoryService>()
+            //    .As<ICategoryService>()
+            //    .InstancePerRequest();
+
+            //builder.RegisterType<BorrowService>()
+            //    .As<IBorrowService>()
+            //    .InstancePerRequest();
+
+            //builder.RegisterType<AuthService>()
+            //    .As<IAuthService>()
+            //    .InstancePerDependency();
+
+            // 批量注册所有Service：类名以Service结尾，自动匹配它实现的接口
+            builder.RegisterAssemblyTypes(assembly)
+                .Where(t => t.Name.EndsWith("Service"))
+                .AsImplementedInterfaces()
                 .InstancePerRequest();
 
-            builder.RegisterType<CategoryService>()
-                .As<ICategoryService>()
-                .InstancePerRequest();
-
-            builder.RegisterType<BorrowService>()
-                .As<IBorrowService>()
-                .InstancePerRequest();
-
-            builder.RegisterType<AuthService>()
-                .As<IAuthService>()
-                .InstancePerDependency();
-
-            //4.过滤器
+            //4.注册过滤器
             builder.RegisterFilterProvider();
 
             //5.创建容器

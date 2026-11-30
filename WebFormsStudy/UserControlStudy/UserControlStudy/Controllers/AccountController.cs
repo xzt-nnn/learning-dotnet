@@ -29,11 +29,6 @@ namespace UserControlStudy.Controllers
                success=ok,
                message=ok?"登录用户，当前用户："+userName:"用户名或者密码错误"
             });
-            int get()
-            {
-                ok
-                return 0;
-            }
         }
     }
 }

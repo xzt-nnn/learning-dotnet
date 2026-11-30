@@ -270,10 +270,42 @@ select top 5 * from (
 ) as t
 where t.rn<=5;
 
+-- rank 同分同号，但是会跳号
+select id,name,age,
+rank() over (order by age desc) as rk
+from student;
 
+-- dense_rank: 同分同号，但是连续不跳号
+select id,name,age,
+dense_rank() over (order by age desc) as dr
+from student;
 
+-- 聚合窗口函数（sum over /avg over）：不合并行，在本行附带窗口内的
 
+-- 全局汇总，每一行带上全部学生的总人数、平均年龄
+select id,name,age,
+count(*) over() as total_count,
+avg(age) over() as avg_age
+from student;
 
+-- partition by 分区累加（分组统计）
+-- 每个班级内，附带本班的平均年龄
+select s.id,s.name,s.age,c.class_name,
+avg(age) over(partition by s.class_id) as 班级平均年龄
+from student s
+left join class c on s.class_id=c.id;
+
+select id,name,age,sum(age) over(order by id) as sum_acc
+from student;
+
+-- 分页查询
+-- 第1页，取10条
+select id,name,age,gender
+from student 
+order by id
+offset 0 rows fetch next 10 rows only;
+
+select * from student order by id offset 1 rows fetch next 10 rows only;
 
 
 

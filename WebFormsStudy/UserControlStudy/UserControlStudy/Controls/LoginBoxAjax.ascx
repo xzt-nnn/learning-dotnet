@@ -11,7 +11,7 @@
     </div>
     <button type="button">登录</button>
     <div class="login-msg"></div>
-</div>`
+</div>
 
 <style>
     .login-box { border: 1px solid #ccc; padding: 16px; width: 280px; font-family: "Microsoft YaHei"; }
@@ -22,36 +22,30 @@
     .login-msg { margin-top: 8px; font-size: 13px; }
 </style>
 
+<script src="/Scripts/jquery-3.7.0.min.js"></script>
 <script>
-    (function () {
-        var box = document.getElementById('loginBox');
-        var msg = box.querySelector('.login-msg');
-        var btn = box.querySelector('button');
+    $(function () {
+        var $box = $('#loginBox');
+        var $msg = $box.find('.login-msg');
 
-        btn.addEventListener('click', function () {
-            var userName = box.querySelector('[name=userName]').value;
-            var password = box.querySelector('[name=password]').value;
-            var body = 'userName=' + encodeURIComponent(userName)
-                     + '&password=' + encodeURIComponent(password);
+        $box.find('button').on('click', function () {
+            $msg.css('color', '#666').text('登录中...');
 
-            msg.style.color = '#666';
-            msg.textContent = '登录中...';
-
-            fetch(box.getAttribute('data-api'), {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-                body: body,
-                credentials: 'same-origin'
+            $.ajax({
+                url: $box.data('api'),
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    userName: $box.find('[name=userName]').val(),
+                    password: $box.find('[name=password]').val()
+                }
             })
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-                msg.style.color = data.success ? 'green' : 'red';
-                msg.textContent = data.message;
+            .done(function (data) {
+                $msg.css('color', data.success ? 'green' : 'red').text(data.message);
             })
-            .catch(function () {
-                msg.style.color = 'red';
-                msg.textContent = '请求失败，请检查接口地址';
+            .fail(function () {
+                $msg.css('color', 'red').text('请求失败，请检查接口地址');
             });
         });
-    })();
+    });
 </script>
