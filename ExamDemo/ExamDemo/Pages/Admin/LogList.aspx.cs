@@ -68,15 +68,6 @@ namespace ExamDemo.Pages.Admin
 
         private void NavigateToPage(string commandArgument)
         {
-            var dic = new Dictionary<int, string>
-            {
-                [1] = "a"
-            };
-            dic.Add(1, "b");
-            dic[1] = "c";
-            List
-                HashSet;
-            dic.ToList();
             if (!int.TryParse(Convert.ToString(ViewState["LogTotalPages"]), out var totalPages) || totalPages <= 0)
             {
                 return;

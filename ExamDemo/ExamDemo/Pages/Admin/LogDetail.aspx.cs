@@ -21,9 +21,6 @@ namespace ExamDemo.Pages.Admin
         private void LoadLog()
         {
             long logId;
-            Request.Headers;
-            Request.QueryString;
-            Request.Form;
             if (!long.TryParse(Request["id"], out logId))
             {
                 ShowNotFound();
