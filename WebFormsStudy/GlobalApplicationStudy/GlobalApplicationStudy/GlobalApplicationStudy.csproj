@@ -153,6 +153,18 @@
     <Content Include="Hello.ashx" />
     <Content Include="GetUser.ashx" />
     <Content Include="SaveUser.ashx" />
+    <Content Include="ContextResponses\RedirectHeaderDemoHandler.ashx" />
+    <Content Include="ContextResponses\FileDemoHandler.ashx" />
+    <Content Include="ContextResponses\ResponseDemoHandler.ashx" />
+    <Content Include="GlobalApplicationStudy.ashx" />
+    <Content Include="FormDemoHandler.ashx" />
+    <Content Include="HeaderCookieDemo.ashx" />
+    <Content Include="JsonDemoHandler.ashx" />
+    <Content Include="QueryDemoHandler.ashx" />
+    <Content Include="RequestInfoHandler.ashx" />
+    <Content Include="ContextResponses\SessionDemoHandler.ashx" />
+    <Content Include="ContextResponses\ApplicationDemoHandler.ashx" />
+    <Content Include="ContextResponses\CacheDemoHandler.ashx" />
     <None Include="Scripts\jquery-3.7.0.intellisense.js" />
     <Content Include="Scripts\jquery-3.7.0.js" />
     <Content Include="Scripts\jquery-3.7.0.min.js" />
@@ -203,6 +215,21 @@
     <Compile Include="Contact.aspx.designer.cs">
       <DependentUpon>Contact.aspx</DependentUpon>
     </Compile>
+    <Compile Include="ContextResponses\ApplicationDemoHandler.ashx.cs">
+      <DependentUpon>ApplicationDemoHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ContextResponses\CacheDemoHandler.ashx.cs">
+      <DependentUpon>CacheDemoHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ContextResponses\FileDemoHandler.ashx.cs">
+      <DependentUpon>FileDemoHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ContextResponses\ResponseDemoHandler.ashx.cs">
+      <DependentUpon>ResponseDemoHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ContextResponses\SessionDemoHandler.ashx.cs">
+      <DependentUpon>SessionDemoHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="Default.aspx.cs">
       <DependentUpon>Default.aspx</DependentUpon>
       <SubType>ASPXCodeBehind</SubType>
@@ -210,14 +237,26 @@
     <Compile Include="Default.aspx.designer.cs">
       <DependentUpon>Default.aspx</DependentUpon>
     </Compile>
+    <Compile Include="FormDemoHandler.ashx.cs">
+      <DependentUpon>FormDemoHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="GetUser.ashx.cs">
       <DependentUpon>GetUser.ashx</DependentUpon>
     </Compile>
     <Compile Include="Global.asax.cs">
       <DependentUpon>Global.asax</DependentUpon>
     </Compile>
+    <Compile Include="GlobalApplicationStudy.ashx.cs">
+      <DependentUpon>GlobalApplicationStudy.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="HeaderCookieDemo.ashx.cs">
+      <DependentUpon>HeaderCookieDemo.ashx</DependentUpon>
+    </Compile>
     <Compile Include="Hello.ashx.cs">
       <DependentUpon>Hello.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="JsonDemoHandler.ashx.cs">
+      <DependentUpon>JsonDemoHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="Pages\Test.aspx.cs">
       <DependentUpon>Test.aspx</DependentUpon>
@@ -227,8 +266,20 @@
       <DependentUpon>Test.aspx</DependentUpon>
     </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ContextResponses\RedirectHeaderDemoHandler.ashx.cs">
+      <DependentUpon>RedirectHeaderDemoHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="QueryDemoHandler.ashx.cs">
+      <DependentUpon>QueryDemoHandler.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="RequestInfoHandler.ashx.cs">
+      <DependentUpon>RequestInfoHandler.ashx</DependentUpon>
+    </Compile>
     <Compile Include="SaveUser.ashx.cs">
       <DependentUpon>SaveUser.ashx</DependentUpon>
+    </Compile>
+    <Compile Include="ServerDemoHandler.ashx.cs">
+      <DependentUpon>ServerDemoHandler.ashx</DependentUpon>
     </Compile>
     <Compile Include="Site.Master.cs">
       <DependentUpon>Site.Master</DependentUpon>
@@ -259,6 +310,7 @@
     <None Include="packages.config" />
     <Content Include="Scripts\jquery-3.7.0.slim.min.map" />
     <Content Include="Scripts\jquery-3.7.0.min.map" />
+    <Content Include="ServerDemoHandler.ashx" />
     <None Include="Web.Debug.config">
       <DependentUpon>Web.config</DependentUpon>
     </None>

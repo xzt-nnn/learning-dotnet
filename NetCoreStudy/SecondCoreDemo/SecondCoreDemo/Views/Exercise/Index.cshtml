@@ -1,0 +1,51 @@
+﻿@* @model SecondCoreDemo.Models.StudentViewModel *@
+@model List<StudentViewModel>
+@{
+    // ViewBag.Title = "Exercise";
+    ViewData["Title"] = "学生列表";
+}
+<div class="my-center">
+    <h1>@ViewData["Name"]</h1>
+    <h1>欢迎来到首页 @ViewData["Name"] @ViewBag.MessageMMM</h1>
+</div>
+
+<h2>学生列表</h2>
+<table border="1" cellpadding="6" cellspacing="0" style="width:100% ;border-collapse:collapse;">
+    <thead>
+        <tr style="border-bottom: 1px solid #333;">
+            <th style="text-align:left; padding:8px; border:1px solid #333;">编号</th>
+            <th style="border-bottom: 1px;padding:8px">姓名</th>
+            <th style="border-bottom: 1px;padding:8px">年龄</th>
+            <th style="border-bottom: 1px;padding:8px">专业</th>
+            <th style="border-bottom: 1px;padding:8px">操作</th>
+
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach(var item in Model)
+        {
+            <tr style="border-bottom:1px solid #333">
+                <td style="padding:8px;">@item.Id</td>
+                <td style="padding:8px;">@item.StudentName</td>\
+                <td style="padding:8px;">@item.Age</td>
+                <td style="padding:8px;">@item.Major</td>
+                <td>
+                    <a asp-controller="Exercise" asp-action="Detail" asp-route-id="@item.Id">查看详情</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+
+</table>
+
+@* <div>
+    <h2>学生信息</h2>
+    <p>编号：@Model.Id</p>
+    <p>姓名：@Model.StudentName</p>
+    <p>年龄：@Model.Age</p>
+    <p>专业：@Model.Major</p>
+    <!--<a></a>是.net core mvc主推的写法，用来生成超链接-->
+    <a asp-controller="Exercise" asp-action="Index">回到首页</a>
+    <a href="/Home/Index">回到首页</a>
+</div> *@

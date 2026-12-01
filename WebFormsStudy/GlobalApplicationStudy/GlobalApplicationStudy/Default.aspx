@@ -72,16 +72,38 @@ document.getElementById("btnSaveUser").addEventListener("click", function () {
     fetch("/SaveUser.ashx", {
         method: "POST",
         body: body
-    })
-        .then(function (response) {
+    }).then(function (response) {
             return response.json();
-        })
-        .then(function (data) {
+        }).then(function (data) {
             document.getElementById("saveResult").textContent = data.message;
-        })
-        .catch(function (error) {
+        }).catch(function (error) {
             document.getElementById("saveResult").textContent = "请求失败：" + error;
         });
+
+    fetch("/ContextResponses/RedirectHeaderDemoHandler.ashx").then(function (response) {
+        return response.text();
+    }).then(function (data) {
+        console.log("RedirectHeaderDemoHandler response:", data);
+    }).catch(function (error) {
+        console.error("RedirectHeaderDemoHandler request failed:", error);
+    });
+
+    fetch("/ServerDemoHandler.ashx").then(function (response) {
+        return response.text();
+    }).then(function (data) {
+        console.log("ServerDemoHandler response:", data);
+    }).catch(function (error) {
+        console.error("ServerDemoHandler request failed:", error);
+    });
+
+    fetch("/ContextResponses/SessionDemoHandler.ashx").then(function (response) {
+        return response.text();
+    }).then(function (data) {
+        console.log("SessionDemoHandler response:", data);
+    }).catch(function (error) {
+        console.error("SessionDemoHandler request failed:", error);
+    });
+
 });
 </script>
 </asp:Content>

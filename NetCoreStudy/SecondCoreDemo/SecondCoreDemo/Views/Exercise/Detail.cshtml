@@ -1,0 +1,12 @@
+﻿@model SecondCoreDemo.Models.StudentViewModel
+
+<div>
+    <h2>学生信息</h2>
+    <p>编号：@Model.Id</p>
+    <p>姓名：@Model.StudentName</p>
+    <p>年龄：@Model.Age</p>
+    <p>专业：@Model.Major</p>
+    <!--<a></a>是.net core mvc主推的写法，用来生成超链接-->
+    <a asp-controller="Exercise" asp-action="Index">回到首页</a>
+    <a href="/Home/Index">回到首页</a>
+</div>
