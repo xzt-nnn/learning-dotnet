@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="SecondCoreDemo/SecondCoreDemo.csproj" />
+  <Project Path="UnitTest/UnitTest.csproj" Id="f751de62-7405-490f-bc79-4ef082ec86a4" />
 </Solution>

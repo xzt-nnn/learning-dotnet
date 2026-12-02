@@ -1,0 +1,25 @@
+﻿@model Book
+<h2>编辑图书</h2>
+<form asp-action="Edit">
+    <input asp-for="Id" type="hidden" />
+    <div>
+        <label>书名</label>
+        <input asp-for="BookName" />
+        <span asp-validation-for="BookName" style="color:red"></span>
+    </div>
+    <br />
+    <div>
+        <label>作者</label>
+        <input asp-for="Author" />
+        <span asp-validation-for="Author" style="color:red"></span>
+    </div>
+    <br />
+    <div>
+        <label>价格</label>
+        <input asp-for="Price" />
+        <span asp-validation-for="Price" style="color:red"></span>
+    </div>
+    <br />
+    <button type="submit">保存</button>
+</form>
+<a asp-action="Index">返回列表</a>

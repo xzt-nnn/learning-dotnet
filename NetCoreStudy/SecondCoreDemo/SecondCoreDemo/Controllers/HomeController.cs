@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using SecondCoreDemo.Models;
 using System.Diagnostics;
+using SecondCoreDemo.Filters;
 
 namespace SecondCoreDemo.Controllers
 {

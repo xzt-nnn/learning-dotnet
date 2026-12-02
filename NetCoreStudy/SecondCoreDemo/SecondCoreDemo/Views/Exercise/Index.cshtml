@@ -9,15 +9,18 @@
     <h1>欢迎来到首页 @ViewData["Name"] @ViewBag.MessageMMM</h1>
 </div>
 
+<a asp-action="Create">新增学生</a>
+<br />
+<br />
 <h2>学生列表</h2>
 <table border="1" cellpadding="6" cellspacing="0" style="width:100% ;border-collapse:collapse;">
     <thead>
         <tr style="border-bottom: 1px solid #333;">
             <th style="text-align:left; padding:8px; border:1px solid #333;">编号</th>
-            <th style="border-bottom: 1px;padding:8px">姓名</th>
-            <th style="border-bottom: 1px;padding:8px">年龄</th>
-            <th style="border-bottom: 1px;padding:8px">专业</th>
-            <th style="border-bottom: 1px;padding:8px">操作</th>
+            <th style="text-align:left; padding:8px; border:1px solid #333">姓名</th>
+            <th style="text-align:left; padding:8px; border:1px solid #333">年龄</th>
+            <th style="text-align:left; padding:8px; border:1px solid #333">专业</th>
+            <th style="text-align:left; padding:8px; border:1px solid #333">操作</th>
 
         </tr>
     </thead>
@@ -26,13 +29,18 @@
         @foreach(var item in Model)
         {
             <tr style="border-bottom:1px solid #333">
-                <td style="padding:8px;">@item.Id</td>
-                <td style="padding:8px;">@item.StudentName</td>\
-                <td style="padding:8px;">@item.Age</td>
-                <td style="padding:8px;">@item.Major</td>
-                <td>
+                <td style="text-align:left; padding:8px; border:1px solid #333">@item.Id</td>
+                <td style="text-align:left; padding:8px; border:1px solid #333">@item.StudentName</td>
+                <td style="text-align:left; padding:8px; border:1px solid #333">@item.Age</td>
+                <td style="text-align:left; padding:8px; border:1px solid #333">@item.Major</td>
+                <td style="text-align:left; padding:8px; border:1px solid #333">
                     <a asp-controller="Exercise" asp-action="Detail" asp-route-id="@item.Id">查看详情</a>
+                    &nbsp;&nbsp;
+                    <a asp-controller="Exercise" asp-action="Edit" asp-route-id="@item.Id">编辑</a>
+                    &nbsp;&nbsp;
+                    <a asp-controller="Exercise" asp-action="Delete" asp-route-id="@item.Id" onclick="return confirm('确定删除吗？')">删除</a>
                 </td>
+
             </tr>
         }
     </tbody>

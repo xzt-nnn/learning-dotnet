@@ -1,0 +1,65 @@
+﻿@model Book
+<h2>新增图书</h2>
+<form id="createBookForm" method="post">
+    <div>
+        <label asp-for="BookName">书名</label>
+        <input asp-for="BookName" />
+        <span asp-validation-for="BookName" style="color:red"></span>
+    </div>
+    <br />
+    <div>
+        <label asp-for="Author">作者</label>
+        <input asp-for="Author" />
+        <span asp-validation-for="Author" style="color:red"></span>
+    </div>
+    <br />
+    <div>
+        <label asp-for="Price">价格</label>
+        <input asp-for="Price" />
+        <span asp-validation-for="Price" style="color:red"></span>
+    </div>
+    <br />
+    <div>
+        <label asp-for="CategoryId">分类</label>
+        <select asp-for="CategoryId" asp-items="ViewBag.CategoryList">
+            <option value="0">请选择分类</option>
+        </select>
+        <span asp-validation-for="CategoryId" style="color:red"></span>
+    </div>
+    <br />
+    <button type="submit">提交</button>
+</form>
+
+<a asp-action="Index">返回列表</a>
+
+<script>
+    document.getElementById("createBookForm").addEventListener("submit", async function (event) {
+        event.preventDefault(); // 阻止浏览器按表单格式提交
+
+        const form = event.currentTarget;
+        const book = {
+            bookName: form.elements["BookName"].value,
+            author: form.elements["Author"].value,
+            price: Number(form.elements["Price"].value),
+            categoryId: Number(form.elements["CategoryId"].value)
+        };
+
+        const response = await fetch("/Book/Create", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            body: JSON.stringify(book)
+        });
+
+        if (!response.ok) {
+            console.error("提交失败：", await response.text());
+            return;
+        }
+
+        console.log("提交成功：", await response.text());
+    });
+</script>
+
+@Html.AntiForgeryToken()

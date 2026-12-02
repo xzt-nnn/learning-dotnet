@@ -1,0 +1,35 @@
+﻿@model StudentViewModel
+
+@{
+    ViewData["Title"] = "编辑学生";
+}
+
+<h2>编辑学生</h2>
+
+<form asp-action="Edit">
+    <!-- 隐藏域：Id不能改，但是必须传给后端做定位 -->
+    <input asp-for="Id" type="hidden" />
+
+    <div>
+        <label>姓名：</label>
+        <input asp-for="StudentName" />
+        <span asp-validation-for="StudentName" style="color:red"></span>
+    </div>
+    <br />
+    <div>
+        <label>年龄：</label>
+        <input asp-for="Age" />
+        <span asp-validation-for="Age" style="color:red"></span>
+    </div>
+    <br />
+    <div>
+        <label>专业：</label>
+        <input asp-for="Major" />
+        <span asp-validation-for="Major" style="color:red"></span>
+    </div>
+    <br />
+    <button type="submit">保存修改</button>
+</form>
+
+<br />
+<a asp-action="Index">返回列表</a>
