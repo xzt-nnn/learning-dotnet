@@ -40,5 +40,19 @@ namespace SecondCoreDemo.Services
                 .Take(take)
                 .ToListAsync();
         }
+
+        public async Task<string> TrackingDemoAsync()
+        {
+            var b1 = await _db.Books.FirstAsync();
+            var b2 = await _db.Books.FirstAsync();
+            return $"同一实例：{ReferenceEquals(b1, b2)},跟踪条目数：{_db.ChangeTracker.Entries().Count()}";
+        }
+
+        public async Task<string> NoTrackingDemoAsync()
+        {
+            var b1 = await _db.Books.AsNoTracking().FirstAsync();
+            var b2 = await _db.Books.AsNoTracking().FirstAsync();
+            return $"同一实例：{ReferenceEquals(b1, b2)},跟踪条目数：{_db.ChangeTracker.Entries().Count()}";
+        }
     }
 }

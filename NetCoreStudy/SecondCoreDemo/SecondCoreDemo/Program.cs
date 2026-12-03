@@ -1,4 +1,7 @@
 //创建应用构建器，所有服务注册都在这里弄
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
 using SecondCoreDemo.Data;
 using SecondCoreDemo.Filters;
@@ -35,23 +38,66 @@ builder.Services.AddDbContext<AppDbContext>(options =>
 //1. Session依赖的缓存
 builder.Services.AddDistributedMemoryCache(); // 启用内存缓存
 //2. 注册Session+Cookie参数
-builder.Services.AddSession(options =>
-{
-    options.IdleTimeout = TimeSpan.FromMinutes(30); // 设置Session过期时间为30分钟
-    options.Cookie.Name = ".SecondCoreDemo.Session"; // 设置Session Cookie的名称
-    options.Cookie.HttpOnly = true;
-    options.Cookie.IsEssential = true; // 确保Session Cookie在GDPR下仍然可用
-    options.Cookie.SameSite = SameSiteMode.Lax; // 设置SameSite策略，防止CSRF攻击
-});
+builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+    .AddCookie(options =>
+    {
+        options.LoginPath = "/Account/Login";
+        options.AccessDeniedPath = "/Account/Denied";
+        options.ExpireTimeSpan = TimeSpan.FromMinutes(30);
+        options.SlidingExpiration = true;
+        options.Cookie.HttpOnly = true;
+        options.Cookie.SameSite = SameSiteMode.Lax;
+
+        // 关键：API 请求返回 401，而不是跳到登录页
+        options.Events.OnRedirectToLogin = ctx =>
+        {
+            if (ctx.Request.Path.StartsWithSegments("/api"))
+            {
+                ctx.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return Task.CompletedTask;
+            }
+            ctx.Response.Redirect(ctx.RedirectUri);
+            return Task.CompletedTask;
+        };
+        options.Events.OnRedirectToAccessDenied = ctx =>
+        {
+            if (ctx.Request.Path.StartsWithSegments("/api"))
+            {
+                ctx.Response.StatusCode = StatusCodes.Status403Forbidden;
+                return Task.CompletedTask;
+            }
+            ctx.Response.Redirect(ctx.RedirectUri);
+            return Task.CompletedTask;
+        };
+    });
+
+builder.Services.AddAuthorization();
 //3.登录校验过滤器注册
-builder.Services.AddScoped<LoginCheckFilter>();
+//builder.Services.AddScoped<LoginCheckFilter>();
+//builder.Services.AddControllersWithViews(options =>
+//{
+//    //全局注册登录校验过滤器
+//    options.Filters.AddService<LoginCheckFilter>();
+//});
+
 builder.Services.AddControllersWithViews(options =>
 {
-    //全局注册登录校验过滤器
-    options.Filters.AddService<LoginCheckFilter>();
+    var policy = new AuthorizationPolicyBuilder().RequireAuthenticatedUser().Build();
+    options.Filters.Add(new AuthorizeFilter(policy));
 });
+
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+
+//添加缓存
+builder.Services.AddMemoryCache();
+
+
+//获取配置文件的字段
 builder.Services.Configure<BookListOptions>(
     builder.Configuration.GetSection("BookList"));
+
 
 //构建WebApplication对象，中间件管道都在这里配置
 var app = builder.Build();
@@ -64,7 +110,11 @@ if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
 }
-
+else
+{
+    app.UseSwagger();
+    app.UseSwaggerUI();
+}
 
 
 //启用静态文件中间件，默认会去wwwroot目录下找静态文件
@@ -73,9 +123,12 @@ app.UseStaticFiles();
 //启动路由中间件
 app.UseRouting();
 
-app.UseSession(); //启用Session中间件
+
+
+//app.UseSession(); //启用Session中间件
 
 //启用授权中间件
+app.UseAuthentication();   // ← 新增，必须在 UseAuthorization 之前
 app.UseAuthorization();
 
 //默认路由规则

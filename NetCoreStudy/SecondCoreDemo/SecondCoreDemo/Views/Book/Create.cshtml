@@ -30,11 +30,11 @@
     <button type="submit">提交</button>
 </form>
 
-<a asp-action="Index">返回列表</a>
+<a asp-action="Index">返回列表222</a>
 
 <script>
     document.getElementById("createBookForm").addEventListener("submit", async function (event) {
-        event.preventDefault(); // 阻止浏览器按表单格式提交
+        event.preventDefault();
 
         const form = event.currentTarget;
         const book = {
@@ -46,19 +46,23 @@
 
         const response = await fetch("/Book/Create", {
             method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-            },
+            headers: { "Content-Type": "application/json" },
             body: JSON.stringify(book)
         });
 
         if (!response.ok) {
-            console.error("提交失败：", await response.text());
+            alert("服务器错误（" + response.status + "）");
             return;
         }
 
-        console.log("提交成功：", await response.text());
+        const data = await response.json();
+        if (!data.success) {
+            alert("提交失败：" + (data.message || "未知错误"));
+            return;
+        }
+
+        alert("提交成功！");
+        window.location.href = "/Book/Index";
     });
 </script>
 

@@ -1,5 +1,66 @@
-﻿
-@{
-}
+﻿@* @model LoginRequest
+<form id="loginForm" asp-action="Login" method="post">
+    <input asp-for="UserName" />
+    <span asp-validation-for="UserName" style="color:red"></span>
+    <input asp-for="Password" />
+    <span asp-validation-for="Password" style="color:red"></span>
+    <input type="hidden" asp-for="ReturnUrl" />
+    <button type="submit">登录</button>
+</form>
 
-<h2>欢迎来到登录页面</h2>
+@section Scripts{
+    <script>
+        $(function () {
+            $("#loginForm").submit(function (e) {
+                e.preventDefault();
+                var form = $(this);
+                var url = form.attr('action') || '@Url.Action("Login","Account")';
+                // var data = form.serialize();
+                $.ajax({
+                    type: "POST",
+                    url: url,
+                    data: JSON.stringify({
+                        userName: $("#UserName").val(),
+                        password: $("#Password").val(),
+                        returnUrl: $("#ReturnUrl").val()
+                    }),
+                    contentType: "application/json",
+                    success: function (response) {
+                        if (response.success) {
+                            // 优先跳ReturnUrl，没有再跳Book首页
+                            var targetUrl = response.returnUrl || '@Url.Action("Index", "Book")';
+                            window.location.href = targetUrl;
+                        } else {
+                            alert("登陆失败：" + response.message);
+                        }
+                    },
+                    error: function () {
+                        alert("登录失败")
+                    }
+                });
+            });
+        });
+    </script>
+} *@
+
+@{
+    ViewData["Title"] = "登录";
+}
+<h2>登录</h2>
+
+<form asp-action="Login" method="post">
+    <input type="hidden" name="returnUrl" value="@ViewBag.ReturnUrl" />
+
+    <div asp-validation-summary="All" style="color:red"></div>
+
+    <div>
+        <label>用户名</label>
+        <input name="userName" />
+    </div>
+    <div>
+        <label>密码</label>
+        <input name="password" type="password" />
+    </div>
+
+    <button type="submit">登录</button>
+</form>
