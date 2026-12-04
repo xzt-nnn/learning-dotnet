@@ -1,0 +1,13 @@
+﻿@model BookDemo.Models.VO.BookDetailVO
+@{
+    ViewData["Title"] = "图书详情";
+}
+<div>
+    <h2>图书信息</h2>
+    <p>图书名称：@Model.Title</p>
+    <p>图书作者：@Model.Author</p>
+    <p>图书编号：@Model.ISBN</p>
+    <p>价格：@Model.Price</p>
+    <p>库存：@Model.Stock</p>
+    <a asp-controller="Book" asp-action="Index">回到首页</a>
+</div>

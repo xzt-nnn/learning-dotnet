@@ -1,4 +1,5 @@
 //创建应用构建器，所有服务注册都在这里弄
+using Azure;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Authorization;
@@ -41,6 +42,10 @@ builder.Services.AddDistributedMemoryCache(); // 启用内存缓存
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options =>
     {
+        //options.LoginPath = "/Account/Login":这一步凭借了returnUrl参数
+        //string loginPath = "/Account/Login";
+        //string currentUrl = "/Book/Index";
+        //Response.Redirect(loginPath + "?ReturnUrl=" + Uri.EscapeDataString(currentUrl));
         options.LoginPath = "/Account/Login";
         options.AccessDeniedPath = "/Account/Denied";
         options.ExpireTimeSpan = TimeSpan.FromMinutes(30);

@@ -17,6 +17,39 @@ namespace BookDemo.Services.Impl
             _passwordHasher = passwordHasher;
         }
 
+        public async Task<LoginResultVO> LoginAsync(LoginDTO loginDTO)
+        {
+            LoginResultVO result = new LoginResultVO();
+            string userName = loginDTO.UserName.Trim();
+            User? user = await _userRepository.GetByUserNameAsync(userName);
+            if (user == null)
+            {
+                result.Success = false;
+                result.Message = "当前用户不存在";
+                return result;
+            }
+
+            PasswordVerificationResult verifyResult = _passwordHasher.VerifyHashedPassword(
+                user,user.PasswordHash,loginDTO.Password);
+            if (verifyResult == PasswordVerificationResult.Failed)
+            {
+                result.Success = false;
+                result.Message = "账号或者密码错误";
+                return result;
+            }
+
+            DateTime now = DateTime.Now;
+            user.LastLoginAt = now;
+            user.UpdateTime = now;
+
+            result.Success = true;
+            result.Message = "登录成功";
+            result.UserId = user.Id;
+            result.UserName = user.UserName;
+            result.NickName = user.Nickname;
+            return result;
+        }
+
         public async Task<RegisterResultVO> RegisterAsync(RegisterDTO registerDTO)
         {
             RegisterResultVO result = new RegisterResultVO();

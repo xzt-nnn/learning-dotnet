@@ -1,0 +1,28 @@
+﻿@model BookDemo.Models.DTO.LoginDTO
+@{
+    ViewData["Title"] = "用户登录";
+}
+
+<h2>用户登录</h2>
+
+<form asp-controller="Account" asp-action="Login" method="post">
+    <div asp-validation-summary="All"></div>
+
+    <div>
+        <label asp-for="UserName">用户名</label>
+        <input asp-for="UserName" />
+        <span asp-validation-for="UserName"></span>
+    </div>
+
+    <div>
+        <label asp-for="Password">密码</label>
+        <input type="password" asp-for="Password" />
+        <span asp-validation-for="Password"></span>
+    </div>
+
+    <button type="submit">登录</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

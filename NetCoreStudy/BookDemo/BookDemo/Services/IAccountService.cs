@@ -5,6 +5,7 @@ namespace BookDemo.Services
 {
     public interface IAccountService
     {
+        Task<LoginResultVO> LoginAsync(LoginDTO loginDTO);
         Task<RegisterResultVO> RegisterAsync(RegisterDTO registerDTO);
     }
 }
