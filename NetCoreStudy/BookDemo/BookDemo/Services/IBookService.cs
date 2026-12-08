@@ -15,6 +15,7 @@ namespace BookDemo.Services
 
         Task<int> deleteBookById(int id);
 
-        Task EditBook(BookEditDTO bookEditDTO);
+        /// <summary>编辑图书，返回 false 表示图书不存在</summary>
+        Task<bool> EditBook(BookEditDTO bookEditDTO);
     }
 }

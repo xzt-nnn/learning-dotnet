@@ -66,9 +66,20 @@ namespace BookDemo.Controllers
         [HttpPost]
         public async Task<IActionResult> Edit(BookEditDTO bookEditDTO)
         {
-            await _bookService.EditBook(bookEditDTO);
+            if (!ModelState.IsValid)
+            {
+                return View(bookEditDTO);
+            }
+
+            bool success = await _bookService.EditBook(bookEditDTO);
+            if (!success)
+            {
+                ModelState.AddModelError(string.Empty, "要编辑的图书不存在");
+                return View(bookEditDTO);
+            }
+
             BookDetailVO result = await _bookService.getBookDetailInfo(bookEditDTO.Id);
-            return View("Detail",result);
+            return View("Detail", result);
         }
     }
 }

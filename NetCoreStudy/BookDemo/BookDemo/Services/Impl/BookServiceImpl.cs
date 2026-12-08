@@ -47,9 +47,14 @@ namespace BookDemo.Services.Impl
             return await _bookRepository.SaveChangesAsync();
         }
 
-        public async Task EditBook(BookEditDTO bookEditDTO)
+        public async Task<bool> EditBook(BookEditDTO bookEditDTO)
         {
-            Book book = _bookRepository.GetBookAllInfo(bookEditDTO.Id);
+            Book? book = _bookRepository.GetBookAllInfo(bookEditDTO.Id);
+            if (book == null)
+            {
+                return false;
+            }
+
             book.Title = bookEditDTO.Title;
             book.Author = bookEditDTO.Author;
             book.ISBN = bookEditDTO.ISBN;
@@ -58,10 +63,12 @@ namespace BookDemo.Services.Impl
             book.UpdateTime = DateTime.Now;
             _bookRepository.EditBook(book);
             await _bookRepository.SaveChangesAsync();
-            string cahceKey = "book:" + book.Id;
+
+            // 同步更新缓存，详情和编辑页取到的都是最新数据，且 Adapt 会带上 Id
+            string cacheKey = "book:" + book.Id;
             BookDetailVO detail = book.Adapt<BookDetailVO>();
-            _memoryCache.Set(cahceKey, detail);
-            
+            _memoryCache.Set(cacheKey, detail);
+            return true;
         }
 
         public async Task<BookDetailVO> getBookDetailInfo(int id)
@@ -80,9 +87,11 @@ namespace BookDemo.Services.Impl
             }
             
             BookDetailVO bookDetail = new BookDetailVO();
+            // 必须带上 Id：编辑页要用它作为表单隐藏字段提交，否则 Id=0 查不到图书
+            bookDetail.Id = book.Id;
             bookDetail.Title = book.Title;
-            bookDetail.Author = book.Author;
-            bookDetail.ISBN = book.ISBN;
+            bookDetail.Author = book.Author ?? string.Empty;
+            bookDetail.ISBN = book.ISBN ?? string.Empty;
             bookDetail.Stock = book.Stock;
             bookDetail.Price = book.Price;
             _memoryCache.Set(cacheKey, bookDetail);

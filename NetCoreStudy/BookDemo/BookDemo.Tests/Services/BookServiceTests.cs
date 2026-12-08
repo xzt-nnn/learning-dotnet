@@ -132,10 +132,58 @@ namespace BookDemo.Tests.Services
             BookDetailVO result = await _service.getBookDetailInfo(1);
 
             Assert.Equal("数据库里的书", result.Title);
+            // 编辑页要用这个 Id 提交表单，必须为图书真实 Id
+            Assert.Equal(1, result.Id);
 
-            // 第二次调用应该走缓存，不再查库
-            await _service.getBookDetailInfo(1);
+            // 第二次调用应该走缓存，不再查库，缓存里同样要有 Id
+            BookDetailVO cached = await _service.getBookDetailInfo(1);
+            Assert.Equal(1, cached.Id);
             _repoMock.Verify(r => r.getBookDetail(1), Times.Once);
+        }
+
+        [Fact]
+        public async Task EditBook_图书不存在_返回false且不保存()
+        {
+            BookEditDTO dto = new BookEditDTO();
+            dto.Id = 999;
+            dto.Title = "不存在的书";
+
+            _repoMock.Setup(r => r.GetBookAllInfo(999)).Returns((Book?)null);
+
+            bool result = await _service.EditBook(dto);
+
+            Assert.False(result);
+            _repoMock.Verify(r => r.SaveChangesAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task EditBook_编辑成功_缓存中的详情包含Id()
+        {
+            Book book = new Book();
+            book.Id = 5;
+            book.Title = "旧标题";
+
+            BookEditDTO dto = new BookEditDTO();
+            dto.Id = 5;
+            dto.Title = "新标题";
+            dto.Author = "新作者";
+            dto.ISBN = "123456";
+            dto.Price = 20m;
+            dto.Stock = 4;
+
+            _repoMock.Setup(r => r.GetBookAllInfo(5)).Returns(book);
+
+            bool result = await _service.EditBook(dto);
+
+            Assert.True(result);
+            Assert.Equal("新标题", book.Title);
+            _repoMock.Verify(r => r.SaveChangesAsync(), Times.Once);
+
+            // 详情应命中编辑时写入的缓存，且缓存对象带 Id
+            BookDetailVO cached = await _service.getBookDetailInfo(5);
+            Assert.Equal(5, cached.Id);
+            Assert.Equal("新标题", cached.Title);
+            _repoMock.Verify(r => r.getBookDetail(5), Times.Never);
         }
     }
 }

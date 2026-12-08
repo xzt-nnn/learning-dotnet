@@ -77,6 +77,14 @@ namespace BookDemo.Services.Impl
             {
                 user.Nickname = userName;
             }
+            if (!string.IsNullOrWhiteSpace(registerDTO.Phone))
+            {
+                user.Phone = registerDTO.Phone;
+            }
+            if (!string.IsNullOrWhiteSpace(registerDTO.Email))
+            {
+                user.Email = registerDTO.Email;
+            }
             user.CreatedAt = now;
             user.UpdateTime = now;
 

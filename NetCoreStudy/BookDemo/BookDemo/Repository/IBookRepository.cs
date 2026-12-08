@@ -6,7 +6,7 @@ namespace BookDemo.Repository
     public interface IBookRepository
     {
 
-        Book GetBookAllInfo(int id);
+        Book? GetBookAllInfo(int id);
 
         Task<int> CountBooksAsync(string? keyword);
 
