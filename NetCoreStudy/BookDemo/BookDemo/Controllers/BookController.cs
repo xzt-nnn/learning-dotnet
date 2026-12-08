@@ -2,6 +2,7 @@
 using BookDemo.Models.DTO;
 using BookDemo.Models.VO;
 using BookDemo.Services;
+using Mapster;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -36,7 +37,7 @@ namespace BookDemo.Controllers
             return View(new BookAddDTO());
         }
 
-        [HttpGet]
+        [HttpPost]
         public async Task<IActionResult> Add(BookAddDTO bookAddDTO)
         {
             if (!ModelState.IsValid)
@@ -52,6 +53,22 @@ namespace BookDemo.Controllers
         {
             await _bookService.deleteBookById(id);
             return RedirectToAction("Index");
+        }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit(int id)
+        {
+            BookDetailVO detail = await _bookService.getBookDetailInfo(id);
+            BookEditDTO result = detail.Adapt<BookEditDTO>();
+            return View(result);
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit(BookEditDTO bookEditDTO)
+        {
+            await _bookService.EditBook(bookEditDTO);
+            BookDetailVO result = await _bookService.getBookDetailInfo(bookEditDTO.Id);
+            return View("Detail",result);
         }
     }
 }

@@ -19,6 +19,15 @@ namespace BookDemo.Models
         [MaxLength(50)]
         public string? Nickname { get; set; }
 
+        [MaxLength(20)]
+        public string? Phone { get; set; }
+
+        [MaxLength(100)]
+        public string? Email { get; set; }
+
+        [MaxLength(200)]
+        public string? AvatarPath { get; set; }
+
         public DateTime CreatedAt { get; set; }
 
         public DateTime UpdateTime { get; set; }

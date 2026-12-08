@@ -1,0 +1,36 @@
+﻿@model BookDemo.Models.DTO.BookEditDTO
+@{
+    ViewData["Title"] = "编辑图书";
+}
+<h2>编辑图书</h2>
+<div>
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id"/>
+        <p>
+            <label>图书名称：</label>
+            <input asp-for="Title"/>
+            <span asp-validation-for="Title"></span>
+        </p>
+        <p>
+            <label>图书作者：</label>
+            <input asp-for="Author"/>
+            <span asp-validation-for="Author"></span>
+        </p>
+        <p>
+            <label>图书编号：</label>
+            <input asp-for="Author" />
+            <span asp-validation-for="ISBN"></span>
+        </p>
+        <p>
+            <label>图书价格：</label>
+            <input asp-for="Price" />
+            <span asp-validation-for="Price"></span>
+        </p>
+        <p>
+            <label>库存：</label>
+            <input asp-for="Stock"/>
+            <span asp-validation-for="Stock"></span>
+        </p>
+        <button type="submit">保存</button>
+    </form>
+</div>

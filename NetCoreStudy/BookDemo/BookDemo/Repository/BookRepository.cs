@@ -1,9 +1,11 @@
 ﻿using BookDemo.Data;
 using BookDemo.Models;
+using BookDemo.Models.DTO;
 using Microsoft.EntityFrameworkCore;
 
 namespace BookDemo.Repository
 {
+
     public class BookRepository : IBookRepository
     {
 
@@ -32,6 +34,19 @@ namespace BookDemo.Repository
             {
                 _db.Books.Remove(book);
             }
+        }
+
+        public void EditBook(Book book)
+        {
+            if (book != null)
+            {
+               _db.Books.Update(book);
+            }
+        }
+
+        public Book? GetBookAllInfo(int id)
+        {
+            return _db.Books.FirstOrDefault(b=>b.Id==id);
         }
 
         public async Task<Book?> getBookDetail(int id)

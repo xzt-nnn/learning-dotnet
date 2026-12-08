@@ -1,0 +1,37 @@
+﻿@model BookDemo.Models.VO.UserDetailVO
+@{
+    ViewData["Title"] = "个人中心";
+}
+
+<h2>个人信息</h2>
+@if (TempData["Message"] != null)
+{
+    <p>@TempData["Message"]</p>
+}
+
+<div style="margin-bottom:16px;">
+    @if (!string.IsNullOrWhiteSpace(Model.AvatarPath))
+    {
+        <img src="@Model.AvatarPath" alt="头像" style="width:120px;height:120px;object-fit:cover;border-radius:8px;" />
+    }
+    else
+    {
+        <p>暂未设置头像</p>
+    }
+</div>
+
+<form asp-controller="User" asp-action="UploadAvatar" method="post" enctype="multipart/form-data">
+    <div>
+        <label for="avatarFile">选择头像（jpg/png/webp，不超过2MB）</label>
+        <input type="file" name="avatarFile" accept=".jpg,.jpeg,.png,.webp" />
+    </div>
+    <button type="submit">上传头像</button>
+</form>
+
+<p>账号：@Model.UserName</p>
+<p>昵称：@Model.Nickname</p>
+<p>手机号：@Model.Phone</p>
+<p>邮箱：@Model.Email</p>
+
+<a asp-controller="User" asp-action="Edit">编辑个人信息</a>
+<a asp-controller="Book" asp-action="Index">回到首页</a>

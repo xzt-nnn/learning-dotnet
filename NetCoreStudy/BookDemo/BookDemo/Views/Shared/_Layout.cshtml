@@ -1,4 +1,20 @@
-﻿<!DOCTYPE html>
+﻿@using System.Security.Claims
+@{
+    string displayName = string.Empty;
+    if(User.Identity!=null && User.Identity.IsAuthenticated)
+    {
+        Claim? nickNameClaim = User.FindFirst("NickName");
+        if (nickNameClaim != null)
+        {
+            displayName = nickNameClaim.Value;
+        }
+        if (string.IsNullOrWhiteSpace(displayName))
+        {
+            displayName = User.Identity.Name ?? string.Empty;
+        }
+    }
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
@@ -12,7 +28,25 @@
     <header>
         <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
             <div class="container-fluid">
-                <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">BookDemo</a>
+                <!--<a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">BookDemo</a>-->
+                <div class="d-flex align-items-center">
+                    <a class="navbar-brand" asp-area="" asp-controller="Home" asp-action="Index">BookDemo</a>
+                    @if (!string.IsNullOrWhiteSpace(displayName))
+                    {
+                        <h2>增加的代码</h2>
+                        <span class="text-dark ms-2">欢迎，@displayName</span>
+                        <form asp-controller="Account" asp-action="Logout" method="post" style="display:inline">
+                            <button type="submit" class="nav-link btn btn-link">退出登录</button>
+                            
+                        </form>
+                        <a asp-controller="User" asp-action="Detail">个人中心</a>
+                        <a asp-controller="User" asp-action="Edit">编辑个人信息</a>
+                    }
+                    else
+                    {
+                            <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">登录</a>
+                    }
+                </div>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" aria-controls="navbarSupportedContent"
                         aria-expanded="false" aria-label="Toggle navigation">
                     <span class="navbar-toggler-icon"></span>

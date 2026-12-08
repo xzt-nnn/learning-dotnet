@@ -3,11 +3,16 @@ using Azure;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc.Authorization;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using SecondCoreDemo.Data;
 using SecondCoreDemo.Filters;
+using SecondCoreDemo.Middlewares;
 using SecondCoreDemo.Options;
 using SecondCoreDemo.Services;
+using Microsoft.AspNetCore.RateLimiting;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Mvc;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -34,6 +39,43 @@ builder.Services.AddScoped<ActionTimeFilter>();
 builder.Services.AddDbContext<AppDbContext>(options =>
 {
     options.UseSqlServer(builder.Configuration.GetConnectionString("SqlServerConn"));
+});
+
+builder.Services.AddRateLimiter(options =>
+{
+    //被限流时返回的状态码
+    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+
+    //限流策略
+    options.AddFixedWindowLimiter("api", limiterOptions =>
+    {
+        limiterOptions.PermitLimit = 30;
+        limiterOptions.Window = TimeSpan.FromSeconds(10);
+        limiterOptions.QueueLimit = 5;
+    });
+
+    options.AddTokenBucketLimiter("login", limiterOptions =>
+    {
+        limiterOptions.TokenLimit = 5;//桶容量
+        limiterOptions.TokensPerPeriod = 1;//每周期补一个
+        limiterOptions.ReplenishmentPeriod = TimeSpan.FromSeconds(30); //每30秒补一次
+        limiterOptions.AutoReplenishment = true;
+        limiterOptions.QueueLimit = 0;
+    });
+
+    options.OnRejected = async (context, cancellationToken) =>
+    {
+        context.HttpContext.Response.StatusCode = StatusCodes.Status429TooManyRequests;
+
+        ProblemDetails problem = new ProblemDetails();
+        problem.Status = 429;
+        problem.Title = "请求过于频繁，请稍后再试";
+
+        await context.HttpContext.Response.WriteAsJsonAsync(
+            problem, options: null, contentType: "application/problem+json", cancellationToken: cancellationToken);
+    };
+
+    options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(GetPartition);
 });
 
 //1. Session依赖的缓存
@@ -122,6 +164,9 @@ else
 }
 
 
+//自定义请求日志中间件：放在管道前部，覆盖后面的静态文件、限流和控制器
+app.UseMiddleware<RequestLoggingMiddleware>();
+
 //启用静态文件中间件，默认会去wwwroot目录下找静态文件
 app.UseStaticFiles();
 
@@ -135,6 +180,7 @@ app.UseRouting();
 //启用授权中间件
 app.UseAuthentication();   // ← 新增，必须在 UseAuthorization 之前
 app.UseAuthorization();
+app.UseRateLimiter();
 
 //默认路由规则
 app.MapControllerRoute(
@@ -147,3 +193,23 @@ app.MapControllerRoute(
 
 //启动Web服务，监听请求
 app.Run();
+
+
+static RateLimitPartition<string> GetPartition(HttpContext context)
+{
+    string key = "unknown";
+
+    if (context.Connection.RemoteIpAddress != null)
+    {
+        key = context.Connection.RemoteIpAddress.ToString();
+    }
+
+    return RateLimitPartition.GetFixedWindowLimiter(
+        partitionKey: key,
+        factory: _ => new FixedWindowRateLimiterOptions
+        {
+            PermitLimit = 60,
+            Window = TimeSpan.FromSeconds(10),
+            QueueLimit = 0
+        });
+}

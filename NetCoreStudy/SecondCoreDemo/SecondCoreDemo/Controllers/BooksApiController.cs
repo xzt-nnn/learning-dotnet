@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using SecondCoreDemo.Data;
 using SecondCoreDemo.Models;
@@ -23,6 +24,7 @@ public class BooksApiController : ControllerBase
 
     // GET api/books?page=1&pageSize=10
     [HttpGet]
+    [EnableRateLimiting("api")]
     public async Task<ActionResult<PagedResult<BookDTO>>> GetList(
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 10,

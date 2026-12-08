@@ -14,5 +14,7 @@ namespace BookDemo.Services
         Task<int> addBook(BookAddDTO bookAddDTO);
 
         Task<int> deleteBookById(int id);
+
+        Task EditBook(BookEditDTO bookEditDTO);
     }
 }

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace BookDemo.Controllers
@@ -33,6 +34,7 @@ namespace BookDemo.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [EnableRateLimiting("login")]
         public async Task<IActionResult> Register(RegisterDTO registerDTO)
         {
             if (!ModelState.IsValid)
@@ -52,6 +54,7 @@ namespace BookDemo.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [EnableRateLimiting("login")]
         public async Task<IActionResult> Login(LoginDTO loginDTO)
         {
             if (!ModelState.IsValid)
@@ -70,10 +73,13 @@ namespace BookDemo.Controllers
             claims.Add(new Claim(ClaimTypes.NameIdentifier, result.UserId.ToString()));
             claims.Add(new Claim(ClaimTypes.Name, result.UserName));
 
-            if (!string.IsNullOrWhiteSpace(result.NickName))
+
+            if (string.IsNullOrWhiteSpace(result.NickName))
             {
-                claims.Add(new Claim("NickName", result.NickName));
+                result.NickName = result.UserName;
             }
+
+            claims.Add(new Claim("NickName", result.NickName));
 
             ClaimsIdentity identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
             ClaimsPrincipal principal = new ClaimsPrincipal(identity);
@@ -81,6 +87,14 @@ namespace BookDemo.Controllers
             await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, principal);
 
             return RedirectToAction("Index", "Book"); 
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> Logout()
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return RedirectToAction("Login", "Account");
         }
     }
 }

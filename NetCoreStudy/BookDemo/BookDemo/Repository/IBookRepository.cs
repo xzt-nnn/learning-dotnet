@@ -5,6 +5,9 @@ namespace BookDemo.Repository
 {
     public interface IBookRepository
     {
+
+        Book GetBookAllInfo(int id);
+
         Task<int> CountBooksAsync(string? keyword);
 
         Task<List<Book>> GetPagedBooksAsync(string? keyword, int skip, int take);
@@ -16,5 +19,7 @@ namespace BookDemo.Repository
         Task<int> SaveChangesAsync();
 
         void DeleteBookById(int id);
+
+        void EditBook(Book book);
     }
 }

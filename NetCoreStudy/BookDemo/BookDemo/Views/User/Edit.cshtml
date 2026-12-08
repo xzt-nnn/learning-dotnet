@@ -1,0 +1,31 @@
+﻿@model BookDemo.Models.DTO.UserEditDTO
+@{
+    ViewData["Title"] = "编辑个人信息";
+}
+
+<h2>编辑个人信息</h2>
+
+<form asp-controller="User" asp-action="Edit" method="post">
+    <div asp-validation-summary="All"></div>
+
+    <p>
+        <label asp-for="Nickname">昵称</label>
+        <input asp-for="Nickname" />
+        <span asp-validation-for="Nickname"></span>
+    </p>
+
+    <p>
+        <label asp-for="Phone">手机号</label>
+        <input asp-for="Phone" />
+        <span asp-validation-for="Phone"></span>
+    </p>
+
+    <p>
+        <label asp-for="Email">邮箱</label>
+        <input asp-for="Email" />
+        <span asp-validation-for="Email"></span>
+    </p>
+
+    <button type="submit">保存</button>
+    <a asp-controller="User" asp-action="Detail">返回个人中心</a>
+</form>

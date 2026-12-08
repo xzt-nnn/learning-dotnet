@@ -8,20 +8,14 @@ namespace BookDemo.Models
     {
         public long Id { get; set; }
 
-        public int UserId { get; set; }
-
-        [Required]
+        // 允许为空：登录/注册请求在过滤器执行时 Cookie 还没签发，取不到用户名
         [MaxLength(50)]
-        public string UserName { get; set; } = string.Empty;
+        public string? UserName { get; set; }
 
+        // 存控制器动作名，例如 "Book/Index"、"Account/Register"
         [Required]
-        [MaxLength(30)]
-        public string Action { get; set; } = string.Empty;
-
-        public int? TargetId { get; set; }
-
-        [MaxLength(500)]
-        public string? Detail { get; set; }
+        [MaxLength(200)]
+        public string RequestPath { get; set; } = string.Empty;
 
         public DateTime CreatedAt { get; set; }
     }

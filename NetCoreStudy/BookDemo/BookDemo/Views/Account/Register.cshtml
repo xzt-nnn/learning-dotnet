@@ -32,6 +32,18 @@
         <span asp-validation-for="Nickname"></span>
     </div>
 
+    <div>
+        <label asp-for="Phone">手机号（选填）</label>
+        <input asp-for="Phone" />
+        <span asp-validation-for="Phone"></span>
+    </div>
+
+    <div>
+        <label asp-for="Email">邮箱（选填）</label>
+        <input asp-for="Email" />
+        <span asp-validation-for="Email"></span>
+    </div>
+
     <button type="submit">注册</button>
 </form>
 
