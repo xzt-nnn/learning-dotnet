@@ -14,6 +14,7 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Text;
+using BookDemo.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +28,8 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(ConfigureSwaggerGen);
 //统一错误响应格式
 builder.Services.AddProblemDetails();
+//健康检查服务
+builder.Services.AddHealthChecks();
 //连接数据库
 string? connectionString = builder.Configuration.GetConnectionString("SqlServerConn");
 builder.Services.AddDbContext<AppDbContext>(options => options.UseSqlServer(connectionString));
@@ -115,6 +118,9 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
     }).AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, ConfigureJwtBearer);
 
 var app = builder.Build();
+
+app.UseMiddleware<RequestLogginMiddleware>();
+
 // 把没有响应体的 4xx/5xx 状态转成 ProblemDetails JSON
 app.UseStatusCodePages();
 
@@ -132,7 +138,7 @@ app.UseStaticFiles();
 
 app.UseRouting();
 
-//这里解密Cookie，重新还原成ClaimsPrincipal并放进HttpContext.User
+//这里解密Cookie，重新还原成Claim对象，放到HttpContext.User中
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -143,6 +149,8 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Book}/{action=Index}/{id?}");
 app.MapControllers();
+
+app.MapHealthChecks("/health");
 
 //验证token信息是否准确
 void ConfigureJwtBearer(JwtBearerOptions options)
@@ -190,7 +198,6 @@ void ConfigureSwaggerGen(SwaggerGenOptions options)
     requirement.Add(reference, new List<string>());
     options.AddSecurityRequirement(requirement);
 }
-
 
 
 app.Run();

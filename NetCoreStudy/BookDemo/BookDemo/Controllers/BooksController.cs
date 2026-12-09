@@ -21,14 +21,15 @@ public class BooksController : ControllerBase
         _bookService = bookService;
     }
 
-    [HttpGet]
+    [HttpGet("list")]
+    //[Route("/list")]
     public async Task<ActionResult<PageResultVO<BookListItemVO>>> Get([FromQuery] BookQueryDTO query)
     {
         PageResultVO<BookListItemVO> result = await _bookService.GetBookPageAsync(query);
         return Ok(result);
     }
 
-    [HttpGet("{id:int}")]
+    [HttpGet("detail/{id:int}")]
     [ProducesResponseType(typeof(BookDetailVO),StatusCodes.Status200OK)]//方便swagger
     [ProducesResponseType(StatusCodes.Status404NotFound)]//方便swagger
     public async Task<ActionResult<BookDetailVO>> GetById(int id)
@@ -42,7 +43,8 @@ public class BooksController : ControllerBase
         return Ok(result);
     }
 
-    [HttpPost]
+    [HttpPost("create")]
+    //[Route("/create")]
     [ProducesResponseType(typeof(BookDetailVO), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
     public async Task<ActionResult<BookDetailVO>> Create(BookAddDTO dto)
@@ -55,5 +57,44 @@ public class BooksController : ControllerBase
         //第三个参数：返回的响应体
         return CreatedAtAction(nameof(GetById), new { id }, detail);
     }
+
+    [HttpDelete("delete/{id:int}")]
+    //[Route("/delete/{id:int}")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete(int id)
+    {
+        int affected = await _bookService.deleteBookById(id);
+        if (affected == 0)
+        {
+            return NotFound();
+        }
+
+        return Ok();
+    }
+
+    [HttpPut("edit/{id:int}")]
+    //[Route("/edit/{id:int}")]
+    [ProducesResponseType(typeof(BookDetailVO), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Update(int id, BookEditDTO dto)
+    {
+        if (id != dto.Id)
+        {
+            return BadRequest();
+        }
+
+        bool updated = await _bookService.EditBook(dto);
+        if (!updated)
+        {
+            return NotFound();
+        }
+
+        BookDetailVO detail = await _bookService.getBookDetailInfo(id);
+        return Ok(detail);
+    }
+
+
 
 }
