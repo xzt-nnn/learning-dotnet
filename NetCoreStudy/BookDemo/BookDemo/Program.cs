@@ -15,6 +15,7 @@ using Microsoft.OpenApi.Models;
 using Swashbuckle.AspNetCore.SwaggerGen;
 using System.Text;
 using BookDemo.Middleware;
+using BookDemo.Options;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -28,6 +29,12 @@ builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(ConfigureSwaggerGen);
 //统一错误响应格式
 builder.Services.AddProblemDetails();
+//强类型配置 + 启动校验
+//把appsettins.json里Jwt那一节配置绑定到JwtOptions类上、用数据注解校验、启动时检查
+builder.Services.AddOptions<JwtOptions>()
+    .Bind(builder.Configuration.GetSection("Jwt"))
+    .ValidateDataAnnotations()
+    .ValidateOnStart();
 //健康检查服务
 builder.Services.AddHealthChecks();
 //连接数据库
@@ -155,9 +162,15 @@ app.MapHealthChecks("/health");
 //验证token信息是否准确
 void ConfigureJwtBearer(JwtBearerOptions options)
 {
-    string secretKey = builder.Configuration["Jwt:SecretKey"]!;
-    string issuer = builder.Configuration["Jwt:Issuer"]!;
-    string audience = builder.Configuration["Jwt:Audience"]!;
+    //string secretKey = builder.Configuration["Jwt:SecretKey"]!;
+    //string issuer = builder.Configuration["Jwt:Issuer"]!;
+    //string audience = builder.Configuration["Jwt:Audience"]!;
+
+    JwtOptions jwt = builder.Configuration.GetSection("Jwt").Get<JwtOptions>()!;
+    string secretKey = jwt.SecretKey;
+    string issuer = jwt.Issuer;
+    string audience = jwt.Audience;
+
 
     options.TokenValidationParameters = new TokenValidationParameters
     {
@@ -178,7 +191,7 @@ void ConfigureSwaggerGen(SwaggerGenOptions options)
 {
     OpenApiSecurityScheme scheme = new OpenApiSecurityScheme
     {
-        Description = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1laWRlbnRpZmllciI6IjIiLCJodHRwOi8vc2NoZW1hcy54bWxzb2FwLm9yZy93cy8yMDA1LzA1L2lkZW50aXR5L2NsYWltcy9uYW1lIjoiMTIzNDU2NyIsIk5pY2tOYW1lIjoiMSIsImV4cCI6MTc5NjcyNDczOSwiaXNzIjoiQm9va0RlbW8iLCJhdWQiOiJCb29rRGVtb0NsaWVudCJ9.RgVHcIeZV26L1dlffsTGWeH-6D7RrfH_6Ywtsbbqdag",
+        Description = "输入你的合法令牌",
         Name = "Authorization",
         In = ParameterLocation.Header,
         Type = SecuritySchemeType.Http,

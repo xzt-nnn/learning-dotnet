@@ -22,7 +22,7 @@ public class ScenarioFactory
             .WithLoadSimulations(
                 Simulation.Inject(
                     rate: _options.BooksListRate,
-                    interval: TimeSpan.FromSeconds(1),
+                    interval: TimeSpan.FromSeconds(10),
                     during: TimeSpan.FromSeconds(_options.DurationSeconds)));
     }
 
@@ -33,7 +33,7 @@ public class ScenarioFactory
             .WithLoadSimulations(
                 Simulation.Inject(
                     rate: _options.BookDetailRate,
-                    interval: TimeSpan.FromSeconds(1),
+                    interval: TimeSpan.FromSeconds(10),
                     during: TimeSpan.FromSeconds(_options.DurationSeconds)));
     }
 
@@ -44,7 +44,7 @@ public class ScenarioFactory
             .WithLoadSimulations(
                 Simulation.Inject(
                     rate: _options.BookCreatePageRate,
-                    interval: TimeSpan.FromSeconds(1),
+                    interval: TimeSpan.FromSeconds(10),
                     during: TimeSpan.FromSeconds(_options.DurationSeconds)));
     }
 
@@ -55,7 +55,7 @@ public class ScenarioFactory
             .WithLoadSimulations(
                 Simulation.Inject(
                     rate: _options.BookIndexPageRate,
-                    interval: TimeSpan.FromSeconds(1),
+                    interval: TimeSpan.FromSeconds(10),
                     during: TimeSpan.FromSeconds(_options.DurationSeconds)));
     }
 

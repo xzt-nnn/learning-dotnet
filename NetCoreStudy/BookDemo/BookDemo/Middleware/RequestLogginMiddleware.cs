@@ -22,12 +22,13 @@ namespace BookDemo.Middleware
             sw.Stop();
 
             _logger.LogInformation(
-                "请求{Method}{Path}返回 {StatusCode}，耗时 {ElapseMs}ms",
+                "请求 {Method} {Path} 返回 {StatusCode}，耗时 {ElapsedMs} ms，TraceId {TraceId}",
                 context.Request.Method,
                 context.Request.Path,
                 context.Response.StatusCode,
-                sw.ElapsedMilliseconds
-                );
+                sw.ElapsedMilliseconds,
+                Activity.Current?.Id);
+
 
         }
 

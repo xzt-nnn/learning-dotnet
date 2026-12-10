@@ -13,10 +13,10 @@ public class LoadTestOptions
     public int DurationSeconds { get; set; } = 30;
 
     // 每个接口的每秒请求数
-    public int BooksListRate { get; set; } = 20;
-    public int BookDetailRate { get; set; } = 10;
-    public int BookCreatePageRate { get; set; } = 5;
-    public int BookIndexPageRate { get; set; } = 5;
+    public int BooksListRate { get; set; } = 100;
+    public int BookDetailRate { get; set; } = 100;
+    public int BookCreatePageRate { get; set; } = 100;
+    public int BookIndexPageRate { get; set; } = 100;
 
     // 详情接口使用的图书 Id，必须保证数据库里存在
     public int DetailBookId { get; set; } = 3;
